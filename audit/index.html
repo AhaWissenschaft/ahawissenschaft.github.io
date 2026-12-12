@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeriForge Audit — 48h Local Code, 4-Bot Cross-Check &amp; AI-Debt Rescue Audit</title>
+<link rel="canonical" href="https://ahawissenschaft.github.io/audit/" />
+<meta name="description" content="VeriForge Audit by SyntraVariga: Deterministisches 48h Local Code &amp; AI-Debt Rescue Audit mit 4 Gegencheck-Bots, 0 KB Upload im Lokal-Modus, SARIF 2.1.0 und lokalem SQLite-MCP-Server." />
+<meta property="og:title" content="VeriForge Audit — 48h Local Code, 4-Bot Cross-Check &amp; AI-Debt Rescue Audit" />
+<meta property="og:description" content="Deterministisches Offline Code- &amp; AI-Debt-Audit ohne Quellcode-Upload im Lokal-Modus: Secret-Check, Klon-Erkennung, SARIF 2.1.0 und lokaler MCP-Server. Festpreis 249 € / 490 €." />
+<meta property="og:url" content="https://ahawissenschaft.github.io/audit/" />
+<meta property="og:type" content="website" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "VeriForge Audit — 48h Local Code & AI-Debt Rescue Audit",
+  "description": "Deterministisches Offline Code- & AI-Debt-Rescue-Audit mit 4 unabhängigen Gegencheck-Bots, Secret-Check, Klon-Analyse, SARIF 2.1.0 und lokalem SQLite-MCP-Server (0 KB Quellcode-Upload im Lokal-Modus).",
+  "serviceType": "Static Code Security & AI-Debt Audit",
+  "url": "https://ahawissenschaft.github.io/audit/",
+  "areaServed": "DACH & Worldwide",
+  "provider": {
+    "@type": "Organization",
+    "name": "SyntraVariga Offline Audit Lab",
+    "url": "https://ahawissenschaft.github.io/audit/"
+  },
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Quick Rescue Audit",
+      "price": "249",
+      "priceCurrency": "EUR",
+      "availability": "https://schema.org/InStock",
+      "url": "https://ahawissenschaft.github.io/audit/#pakete",
+      "description": "1 Repository bis 500 Dateien: HTML/PDF, Markdown, JSON, SARIF 2.1.0, verifizierte Fundstellen, Secret-Check und 30-Minuten-Sofortplan (Lieferung in 48h)."
+    },
+    {
+      "@type": "Offer",
+      "name": "Agency & AI-Debt Audit",
+      "price": "490",
+      "priceCurrency": "EUR",
+      "availability": "https://schema.org/InStock",
+      "url": "https://ahawissenschaft.github.io/audit/#pakete",
+      "description": "Bis zu 3 Repositories / 5.000 Dateien: Komplettpaket inkl. Git-Churn-Hotspots, Modul-Extraktionsplan, EU-CRA Annex I Hygiene-Protokoll sowie lokalem SQLite-Index und MCP-Setup."
+    }
+  ]
+}
+</script>
+<style>
+  :root { --bg:#08101e; --card:#101b30; --border:#1e3050; --text:#e8effa; --muted:#94a3b8; --accent:#38bdf8; --ok:#10b981; --warn:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 64px; }
+  .nav { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:28px; }
+  .brand { font-weight:800; letter-spacing:0.03em; font-size:1.05rem; color:#f8fafc; }
+  .brand span { color:var(--accent); }
+  .nav-right { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+  .nav a { color:#cbd5e1; text-decoration:none; font-size:0.9rem; }
+  .nav a:hover { color:#fff; }
+  .lang-switch { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .lang-btn { background:#0c172b; color:#cbd5e1; border:0; padding:5px 10px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+  .lang-btn.active { background:var(--accent); color:#04111d; }
+  .hero { background:linear-gradient(135deg,#0f223d 0%,#0b1528 100%); border:1px solid var(--border); border-radius:16px; padding:34px 28px; margin-bottom:24px; }
+  .eyebrow { display:inline-block; background:#052e16; border:1px solid #166534; color:#86efac; font-size:0.78rem; font-weight:700; padding:4px 11px; border-radius:999px; margin-bottom:14px; }
+  h1 { margin:0 0 12px; font-size:2rem; line-height:1.2; color:#f8fafc; }
+  .lead { font-size:1.05rem; color:#cbd5e1; max-width:780px; margin:0 0 22px; }
+  .cta-row { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:0.92rem; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+  .btn-primary { background:var(--accent); color:#04111d; }
+  .btn-primary:hover { background:#7dd3fc; }
+  .btn-secondary { background:#0c172b; color:#e2e8f0; border-color:#334155; }
+  .btn-secondary:hover { border-color:var(--accent); color:#fff; }
+  .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; margin-bottom:24px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .card h2, .card h3 { margin:0 0 10px; color:#f8fafc; }
+  .card p { margin:0 0 10px; color:#cbd5e1; font-size:0.94rem; }
+  .price { font-size:2rem; font-weight:800; color:#f8fafc; margin:6px 0 10px; }
+  .price span { font-size:0.88rem; font-weight:500; color:var(--muted); }
+  ul { margin:10px 0 0 18px; padding:0; color:#cbd5e1; font-size:0.92rem; }
+  li { margin-bottom:7px; }
+  .featured { border-color:var(--accent); box-shadow:0 0 0 1px rgba(56,189,248,0.25); }
+  .badge { display:inline-block; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#1e3a5f; color:#bae6fd; margin-bottom:8px; }
+  .paybox { background:#0b1426; border:1px solid var(--border); border-radius:12px; padding:16px; margin-top:14px; font-size:0.88rem; }
+  code { background:#060c18; padding:2px 7px; border-radius:5px; font-family:Consolas,ui-monospace,monospace; color:#bae6fd; word-break:break-all; }
+  .proof-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:24px; }
+  .proof { background:#0c1629; border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .proof .v { font-size:1.35rem; font-weight:800; color:var(--ok); }
+  .proof .k { font-size:0.82rem; color:var(--muted); }
+  .step-box { background:#0b1426; border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .step-box h4 { margin:0 0 6px; color:var(--accent); font-size:0.96rem; }
+  .step-box p { margin:0; font-size:0.88rem; color:#cbd5e1; }
+  .footer { margin-top:32px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .footer a { color:var(--muted); text-decoration:none; }
+  .footer a:hover { color:var(--accent); text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="brand">VERI<span>FORGE</span> AUDIT &middot; by SyntraVariga</div>
+    <div class="nav-right">
+      <a href="../" data-i18n="nav_hub">AhaWissenschaft Hub</a>
+      <a href="../veriforge/"><strong data-i18n="nav_app">Live Browser-App (Gratis)</strong></a>
+      <a href="./sample.html" data-i18n="nav_sample">Beispielbericht</a>
+      <a href="../krs/" data-i18n="nav_krs">KRS Shield</a>
+      <div class="lang-switch" role="group" aria-label="Language toggle">
+        <button type="button" class="lang-btn active" data-lang="de" aria-pressed="true">DE</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">Lokale Analyse &middot; 4 Gegencheck-Bots &amp; Auto-Tuning &middot; Datensparsam &amp; EU-CRA-Check</div>
+    <h1 data-i18n="hero_title">VeriForge Audit: 48h Local Code &amp; AI-Debt Rescue</h1>
+    <p class="lead" data-i18n="hero_lead">
+      Ihr Codebase-Prototyp w&auml;chst schnell &mdash; aber versteckte Secrets, KI-Copy-Paste-Dubletten, verschluckte Exceptions,
+      SQL-/XSS-Risiken und fehlende Lockfiles bremsen den Produktivstart? VeriForge Audit durchleuchtet Ihr Repository
+      deterministisch &amp; lokal mit 4 unabh&auml;ngigen Gegencheck-Bots &amp; Auto-Tuning-System
+      (0 KB Datei-Upload im Lokal-Modus, jede Fundstelle gegen Quelltext-Zeile gepr&uuml;ft) &mdash; direkt kostenlos im Browser testbar oder als 48h-Komplett-Audit inkl. lokalem MCP-Server.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="../veriforge/" data-i18n="cta_app">Kostenlos im Browser testen (0 KB Upload) &rarr;</a>
+      <a class="btn btn-secondary" href="./sample.html" data-i18n="cta_sample">Synthetischen Beispielbericht ansehen</a>
+      <a class="btn btn-secondary" href="#pakete" data-i18n="cta_packages">Festpreis-Pakete (249 &euro; / 490 &euro;)</a>
+    </div>
+  </div>
+
+  <div class="proof-grid">
+    <div class="proof"><div class="v" data-i18n="proof1_v">100 % Offline</div><div class="k" data-i18n="proof1_k">0 KB Quellcode-Upload, 0 LLM-API-Keys, keine Code-Ausf&uuml;hrung</div></div>
+    <div class="proof"><div class="v" data-i18n="proof2_v">100 % Belegt</div><div class="k" data-i18n="proof2_k">Jede Datei:Zeile-Fundstelle programmatisch gegen Disk verifiziert</div></div>
+    <div class="proof"><div class="v" data-i18n="proof3_v">Secret-Safe</div><div class="k" data-i18n="proof3_k">.env &amp; Keys nie gelesen; Treffer automatisch geschw&auml;rzt</div></div>
+    <div class="proof"><div class="v" data-i18n="proof4_v">MCP + SARIF</div><div class="k" data-i18n="proof4_k">SQLite-FTS5-Index f&uuml;r Claude Code / Cursor + GitHub-SARIF</div></div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3 data-i18n="feat1_h">Was gepr&uuml;ft wird</h3>
+      <ul>
+        <li data-i18n="feat1_l1">Hardcoded Secrets &amp; .env-Lecks (ohne je Klartext auszugeben)</li>
+        <li data-i18n="feat1_l2">Python / JS / TS / Rust / C++ Risiken: SQL-Injection, eval/exec, shell=True, XSS, rejectUnauthorized:false, unsafe, verschluckte except/catch</li>
+        <li data-i18n="feat1_l3">Exakte &amp; Near-Duplicate Klone (SHA-256 + Token-Shingles)</li>
+        <li data-i18n="feat1_l4">Modul-Extraktionsgraph: direkt wiederverwendbare Bausteine &amp; Dead-Code-Kandidaten</li>
+        <li data-i18n="feat1_l5">Git-Churn &times; Risiko-Hotspots &amp; EU-CRA-Hygiene-Check</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 data-i18n="feat2_h">Was Sie erhalten (48h)</h3>
+      <ul>
+        <li data-i18n="feat2_l1">Executive HTML/PDF-Report mit transparentem 0&ndash;100 Health-Score</li>
+        <li data-i18n="feat2_l2">AUDIT_REPORT.md &amp; maschinenlesbares audit.json</li>
+        <li data-i18n="feat2_l3">audit.sarif (SARIF 2.1.0) f&uuml;r VS Code &amp; GitHub Code Scanning</li>
+        <li data-i18n="feat2_l4">audit_index.sqlite + lokaler MCP-Server f&uuml;r Ihren Coding-Agenten (Claude Code / Cursor)</li>
+        <li data-i18n="feat2_l5">Priorisierter 30-Minuten-Sofortplan mit exakten Fundstellen</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 data-i18n="feat3_h">Warum kein Cloud-KI-Wrapper?</h3>
+      <ul>
+        <li data-i18n="feat3_l1">Kein Datei-Upload im Lokal-Modus &mdash; unterst&uuml;tzt NDA- &amp; datensparsame Verarbeitung (ersetzt keine Rechtsberatung)</li>
+        <li data-i18n="feat3_l2">Keine erfundenen Zeilennummern oder Schmeichelei-Scores</li>
+        <li data-i18n="feat3_l3">Kein Wochenende Docker-/Python-Setup n&ouml;tig</li>
+        <li data-i18n="feat3_l4">Audit-Engine auf Wunsch direkt auf Ihrer eigenen Maschine ausf&uuml;hrbar</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="pakete" style="margin:28px 0 14px; font-size:1.35rem;" data-i18n="pkg_title">Festpreis-Pakete (Transparent, ohne Abo-Falle)</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="badge" data-i18n="pkg1_badge">SOLO &amp; STARTUP MVP</div>
+      <h3>Quick Rescue Audit</h3>
+      <div class="price">249 &euro; <span data-i18n="pkg1_price_sub">einmalig (oder 270 USDC)</span></div>
+      <ul>
+        <li data-i18n="pkg1_l1">1 Repository bis 500 Dateien</li>
+        <li data-i18n="pkg1_l2">HTML/PDF + Markdown + JSON + SARIF 2.1.0</li>
+        <li data-i18n="pkg1_l3">100 % verifizierte Fundstellen + Secret-Check</li>
+        <li data-i18n="pkg1_l4">30-Minuten-Sofortplan (Lieferung in 48h)</li>
+      </ul>
+      <div class="paybox">
+        <a class="btn btn-primary" style="width:100%;text-align:center;" href="https://paypal.me/AhaWissenschaft/249EUR" target="_blank" rel="noopener" data-i18n="pkg1_cta">Via PayPal.me buchen (249 &euro;)</a>
+      </div>
+    </div>
+
+    <div class="card featured">
+      <div class="badge" data-i18n="pkg2_badge">EMPFOHLEN &middot; AGENTUREN &amp; B2B</div>
+      <h3>Agency &amp; AI-Debt Audit</h3>
+      <div class="price">490 &euro; <span data-i18n="pkg2_price_sub">einmalig (oder 530 USDC)</span></div>
+      <ul>
+        <li data-i18n="pkg2_l1">Bis zu 3 Repositories / 5.000 Dateien</li>
+        <li data-i18n="pkg2_l2">Komplettpaket inkl. Git-Churn-Hotspots &amp; Modul-Extraktionsplan</li>
+        <li data-i18n="pkg2_l3">EU-CRA Annex I &amp; datensparsames Hygiene-Protokoll</li>
+        <li data-i18n="pkg2_l4">Lokaler SQLite-Index + fertiges MCP-Setup f&uuml;r Claude Code / Cursor</li>
+      </ul>
+      <div class="paybox">
+        <a class="btn btn-primary" style="width:100%;text-align:center;" href="https://paypal.me/AhaWissenschaft/490EUR" target="_blank" rel="noopener" data-i18n="pkg2_cta">Via PayPal.me buchen (490 &euro;)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="badge" data-i18n="pkg3_badge">KI-AGENTEN &amp; AUTOMATION</div>
+      <h3>x402 Pay-per-Call APIs</h3>
+      <div class="price"><span data-i18n="pkg3_price">ab $0.003</span> <span data-i18n="pkg3_price_sub">Base USDC / Call</span></div>
+      <ul>
+        <li data-i18n="pkg3_l1">19 deterministische Endpunkte (Secret-Scan, Rust, C++, Invoice, ELF, Verify-Gate, Repo-Audit, Diff-Guard, Release-Diff, Evidence-Verify, MCP-Guard, Reputation-Scan, Prompt-Injection-Guard, SBOM-Audit, Battery-Passport, Bounty-EV-Gate, Base-DeFi-Preflight, LLM-Redteam-Eval, Enterprise-Redteam-Pack)</li>
+        <li data-i18n="pkg3_l2">Standard x402 v1/v2 + Coinbase Bazaar Metadaten</li>
+        <li data-i18n="pkg3_l3">0 % Plattformgeb&uuml;hr, sofortige On-Chain-Abwicklung</li>
+      </ul>
+      <div class="paybox">
+        <a class="btn btn-secondary" style="width:100%;text-align:center;" href="https://www.x402scan.com/server/03457609-878f-41d4-8f65-ec497c7768c0" target="_blank" rel="noopener">x402scan Registry (19/19) &nearr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h3 data-i18n="flow_title">Klarer Festpreis-Ablauf (PayPal.me oder Base USDC &middot; Zero-Trust-Option)</h3>
+    <div class="grid-3" style="margin-top:12px;margin-bottom:14px;">
+      <div class="step-box">
+        <h4 data-i18n="step1_t">1. Festpreis buchen</h4>
+        <p data-i18n="step1_d">Paket via PayPal.me (249 &euro; / 490 &euro;) oder direkt als Base Mainnet USDC (270 / 530 USDC) an untenstehende Wallet senden und Projektk&uuml;rzel oder GitHub-Handle angeben.</p>
+      </div>
+      <div class="step-box">
+        <h4 data-i18n="step2_t">2. Zero-Trust Input</h4>
+        <p data-i18n="step2_d">Read-only Repo-Archiv &uuml;bergeben ODER die Open-Verification-CLI komplett lokal auf Ihrer Maschine ausf&uuml;hren (0 KB Quellcode-Transfer).</p>
+      </div>
+      <div class="step-box">
+        <h4 data-i18n="step3_t">3. Lieferung in 48h</h4>
+        <p data-i18n="step3_d">Sie erhalten HTML/PDF-Report, Markdown, JSON, SARIF 2.1.0, SQLite-FTS5-Index und die fertige MCP-Konfiguration.</p>
+      </div>
+    </div>
+    <div class="paybox" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:0;">
+      <div>
+        <strong>Base Mainnet USDC:</strong> <code>0x80ba603b4f97e2fb35960f35aaff961b77c5c8fc</code>
+      </div>
+      <button type="button" class="btn btn-secondary" data-action="copy-wallet" data-i18n="copy_wallet">Base USDC Wallet kopieren</button>
+    </div>
+    <div class="paybox" style="margin-top:12px;">
+      <div style="font-weight:700;margin-bottom:8px;" data-i18n="ref_title">Buchungs- &amp; Zahlungsreferenz erzeugen (Base USDC / PayPal.me)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <select id="audit-pkg-select" aria-label="Audit Package" style="background:#08101e;color:#e8effa;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:0.86rem;">
+          <option value="QUICK:270:249">Quick Rescue Audit — 270 USDC / €249</option>
+          <option value="AGENCY:530:490">Agency &amp; AI-Debt Audit — 530 USDC / €490</option>
+        </select>
+        <input id="audit-ref-input" type="text" maxlength="40" placeholder="Projektkürzel / GitHub-Handle" aria-label="Project or GitHub handle" style="background:#08101e;color:#e8effa;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:0.86rem;min-width:220px;" />
+        <button type="button" class="btn btn-secondary" data-action="copy-booking-ref" data-i18n="copy_ref">Zahlungsdaten kopieren</button>
+      </div>
+      <pre id="audit-ref-preview" style="background:#08101e;border:1px solid #1e3050;border-radius:8px;padding:10px;margin:10px 0 0;font-size:0.8rem;color:#bae6fd;white-space:pre-wrap;word-break:break-all;"></pre>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Made by AhaWissenschaft &middot; <a href="../">Hub</a> &middot; <a href="../veriforge/">VeriForge App</a> &middot; <a href="../krs/">KRS Shield</a> &middot; <a href="./sample.html">Sample Report</a></div>
+    <div data-i18n="footer_demo">Alle Demo-Daten im Beispielbericht sind 100 % synthetisch (keine Kundendaten).</div>
+  </div>
+</div>
+
+<script src="./audit_offer.js" defer></script>
+</body>
+</html>

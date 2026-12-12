@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SyntraVariga Offline Audit Report — Sample Vibe-Coded MVP (Synthetisches Demo)</title>
+<style>
+  :root { --bg:#0b1220; --card:#111a2e; --border:#1f2e4d; --text:#e5ecf6; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  .hero { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px; background:linear-gradient(135deg,#10203a,#0d1729); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:20px; }
+  .hero h1 { margin:0 0 6px; font-size:1.65rem; }
+  .meta { color:var(--muted); font-size:0.88rem; }
+  .score-box { text-align:center; min-width:140px; background:#09101d; border:2px solid #ef4444; border-radius:12px; padding:12px 18px; }
+  .score-num { font-size:2.1rem; font-weight:800; color:#ef4444; line-height:1.1; }
+  .score-lbl { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .kpi .v { font-size:1.45rem; font-weight:700; }
+  .kpi .k { font-size:0.8rem; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:18px; }
+  .card h2 { margin:0 0 12px; font-size:1.15rem; color:#f8fafc; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:0.78rem; text-transform:uppercase; }
+  code { background:#09101d; padding:2px 6px; border-radius:5px; font-family:Consolas,ui-monospace,monospace; font-size:0.84em; color:#bae6fd; }
+  .code-snip { margin-top:5px; font-family:Consolas,ui-monospace,monospace; font-size:0.8rem; background:#09101d; color:#cbd5e1; padding:5px 8px; border-radius:6px; border-left:3px solid #334155; overflow-x:auto; }
+  .sub { color:var(--muted); font-size:0.82rem; margin-top:2px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.73rem; font-weight:700; }
+  .sev-critical { background:#7f1d1d; color:#fecaca; }
+  .sev-high { background:#7c2d12; color:#fed7aa; }
+  .sev-medium { background:#713f12; color:#fef08a; }
+  .sev-low { background:#1e3a5f; color:#bae6fd; }
+  .sev-info { background:#1e293b; color:#cbd5e1; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; }
+  .pill.pass { background:#064e3b; color:#a7f3d0; }
+  .pill.fail { background:#7f1d1d; color:#fecaca; }
+  .lang-pill { display:inline-block; background:#09101d; border:1px solid var(--border); padding:3px 9px; border-radius:999px; font-size:0.8rem; margin:3px 4px 3px 0; }
+  .privacy-bar { background:#052e16; border:1px solid #166534; color:#bbf7d0; padding:10px 14px; border-radius:10px; font-size:0.86rem; margin-bottom:18px; }
+  .muted { color:var(--muted); }
+  ul, ol { margin:8px 0 0 18px; padding:0; }
+  li { margin-bottom:6px; }
+  @media print { body { background:#fff; color:#111; } .card, .kpi, .hero { background:#fff; border-color:#cbd5e1; } code, .code-snip { background:#f1f5f9; color:#0f172a; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>SyntraVariga Offline Code &amp; AI-Debt Audit</h1>
+      <div class="meta">Projekt: <strong>Sample Vibe-Coded MVP (Synthetisches Demo)</strong> &middot; Erstellt: 2026-12-07T02:11:19.537319+00:00 &middot; Engine v1.0.0 &middot; Laufzeit: 21 ms</div>
+      <div style="margin-top:10px;"><span class='lang-pill'>Python: 5</span> <span class='lang-pill'>Rust: 1</span> <span class='lang-pill'>TypeScript: 1</span></div>
+    </div>
+    <div class="score-box">
+      <div class="score-num">23/100</div>
+      <div class="score-lbl">Health Note F</div>
+    </div>
+  </div>
+
+  <div class="privacy-bar">
+    <strong>Zero-Egress- &amp; Datenschutz-Garantie:</strong> 100 % lokal &amp; deterministisch ausgeführt &mdash; 0 Cloud-Uploads, 0 LLM-API-Aufrufe, 0 Code-Ausführung.
+    Secret-Dateien wurden nie gelesen (0 übersprungen); erkannte Secret-Zeilen sind vollständig geschwärzt.
+    Zitationsprüfung gegen Festplatte: <strong>13/13 verifiziert (100.0 %, 0 Halluzinationen)</strong>.
+  </div>
+
+  <div class="grid">
+    <div class="kpi"><div class="v">7</div><div class="k">Gescannte Dateien (127 Code-Zeilen)</div></div>
+    <div class="kpi"><div class="v" style="color:#f87171">9</div><div class="k">Critical / High Risiken</div></div>
+    <div class="kpi"><div class="v" style="color:#fbbf24">4</div><div class="k">Medium / Low AI-Debt</div></div>
+    <div class="kpi"><div class="v">1 / 2</div><div class="k">Exakte Dubletten / Near-Clones</div></div>
+  </div>
+
+  <div class="card">
+    <h2>1. 30-Minuten-Sofortplan</h2>
+    <ol><li><span class='badge sev-critical'>CRITICAL</span> <strong>HARDCODED_SECRET: Secret sofort rotieren, aus Git entfernen und über Umgebungsvariablen/Vault laden.</strong> &mdash; <code>backend/api_server.py:8</code></li><li><span class='badge sev-critical'>CRITICAL</span> <strong>PY_SQL_INJECTION_FSTRING: Ausschließlich parametrisierte Abfragen mit Platzhaltern (?, %s) verwenden.</strong> &mdash; <code>backend/api_server.py:13</code></li><li><span class='badge sev-critical'>CRITICAL</span> <strong>JS_TLS_DISABLED: TLS-Verifikation aktiv lassen; eigene CA sauber über NODE_EXTRA_CA_CERTS einbinden.</strong> &mdash; <code>frontend/invoice_widget.ts:8</code></li><li><span class='badge sev-high'>HIGH</span> <strong>PY_SUBPROCESS_SHELL_TRUE: Argumente als Liste übergeben und shell=False belassen.</strong> &mdash; <code>backend/api_server.py:19</code></li><li><span class='badge sev-high'>HIGH</span> <strong>PY_UNSAFE_DESERIALIZATION: Daten stattdessen als JSON, MessagePack oder validiertes Schema laden.</strong> &mdash; <code>backend/api_server.py:27</code></li><li><span class='badge sev-high'>HIGH</span> <strong>PY_DYNAMIC_EXEC: Durch ast.literal_eval(), JSON oder explizites Mapping ersetzen.</strong> &mdash; <code>backend/api_server.py:31</code></li><li><span class='badge sev-medium'>MEDIUM</span> <strong>Exakte Datei-Dubletten zusammenführen und über zentrales Modul importieren.</strong> &mdash; <code>backend/csv_importer.py, legacy/csv_importer_copy.py</code></li><li><span class='badge sev-low'>LOW</span> <strong>Keine hartcodierten Secrets im Quellcode herstellen (DSGVO Art. 32 / EU-CRA Annex I).</strong> &mdash; <code>Repository-Root</code></li><li><span class='badge sev-low'>LOW</span> <strong>Reproduzierbare Abhängigkeiten (Lockfile vorhanden) herstellen (EU-CRA SBOM / Supply-Chain-Hygiene).</strong> &mdash; <code>Repository-Root</code></li><li><span class='badge sev-low'>LOW</span> <strong>TLS-Verifikation nirgends deaktiviert herstellen (DSGVO Art. 32 / Transport-Sicherheit).</strong> &mdash; <code>Repository-Root</code></li></ol>
+  </div>
+
+  <div class="card">
+    <h2>2. Verifizierte Sicherheits- &amp; AI-Debt-Befunde (13)</h2>
+    <table>
+      <thead><tr><th>Schwere</th><th>Regel</th><th>Fundstelle</th><th>Befund &amp; Empfehlung</th><th>Beleg</th></tr></thead>
+      <tbody><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>HARDCODED_SECRET</code></td><td><code>backend/api_server.py:8</code></td><td><strong>Hartcodiertes Geheimnis erkannt (Muster: aws_access_key_id)</strong><div class='sub'>Secret sofort rotieren, aus Git entfernen und über Umgebungsvariablen/Vault laden.</div><div class='code-snip'>[REDACTED: aws_access_key_id]</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>PY_SQL_INJECTION_FSTRING</code></td><td><code>backend/api_server.py:13</code></td><td><strong>SQL-Abfrage in execute() per String-Interpolation zusammengesetzt (SQL-Injection-Risiko)</strong><div class='sub'>Ausschließlich parametrisierte Abfragen mit Platzhaltern (?, %s) verwenden.</div><div class='code-snip'>cur.execute(f&quot;SELECT id, total FROM orders WHERE customer_id = &#x27;{customer_id}&#x27;&quot;)</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-critical'>CRITICAL</span></td><td><code>JS_TLS_DISABLED</code></td><td><code>frontend/invoice_widget.ts:8</code></td><td><strong>TLS-Zertifikatsprüfung deaktiviert (Man-in-the-Middle-Risiko)</strong><div class='sub'>TLS-Verifikation aktiv lassen; eigene CA sauber über NODE_EXTRA_CA_CERTS einbinden.</div><div class='code-snip'>const opts = { rejectUnauthorized: false };</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>PY_SUBPROCESS_SHELL_TRUE</code></td><td><code>backend/api_server.py:19</code></td><td><strong>subprocess.check_output(..., shell=True) eröffnet Command-Injection-Risiko</strong><div class='sub'>Argumente als Liste übergeben und shell=False belassen.</div><div class='code-snip'>out = subprocess.check_output(f&quot;echo exporting {report_name}&quot;, shell=True, text=True)</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>PY_UNSAFE_DESERIALIZATION</code></td><td><code>backend/api_server.py:27</code></td><td><strong>Unsichere Deserialisierung via pickle.loads() (Remote-Code-Execution-Risiko)</strong><div class='sub'>Daten stattdessen als JSON, MessagePack oder validiertes Schema laden.</div><div class='code-snip'>return pickle.loads(raw_bytes)</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>PY_DYNAMIC_EXEC</code></td><td><code>backend/api_server.py:31</code></td><td><strong>Dynamische Code-Ausführung via eval()</strong><div class='sub'>Durch ast.literal_eval(), JSON oder explizites Mapping ersetzen.</div><div class='code-snip'>return float(eval(expr))</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>JS_XSS_SINK</code></td><td><code>frontend/invoice_widget.ts:4</code></td><td><strong>Ungeprüfter HTML-Injection-/XSS-Sink (innerHTML / dangerouslySetInnerHTML / document.write)</strong><div class='sub'>textContent nutzen oder HTML strikt über DOMPurify sanitizen.</div><div class='code-snip'>container.innerHTML = htmlFromApi;</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>JS_DYNAMIC_EXEC</code></td><td><code>frontend/invoice_widget.ts:15</code></td><td><strong>Dynamische Code-Ausführung via eval() oder new Function()</strong><div class='sub'>Durch deterministisches Parsing (z. B. JSON.parse / explizite Dispatch-Tabellen) ersetzen.</div><div class='code-snip'>return eval(ruleCode);</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-high'>HIGH</span></td><td><code>RS_UNSAFE_BLOCK</code></td><td><code>worker/checksum.rs:8</code></td><td><strong>Manuelle Prüfung der unsafe-Voraussetzungen</strong><div class='sub'>unsafe-Block: Speicher-Invarianten explizit dokumentieren oder durch sicheren Rust-Code ersetzen.</div><div class='code-snip'>unsafe {</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-medium'>MEDIUM</span></td><td><code>PY_SWALLOWED_EXCEPTION</code></td><td><code>backend/api_server.py:21</code></td><td><strong>Exception wird stillschweigend mit &#x27;pass&#x27; verschluckt (typische KI-Fehlerkaschierung)</strong><div class='sub'>Mindestens strukturiert loggen oder Fehler explizit behandeln.</div><div class='code-snip'>except Exception:</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-medium'>MEDIUM</span></td><td><code>JS_EMPTY_CATCH</code></td><td><code>frontend/invoice_widget.ts:11</code></td><td><strong>Leerer catch-Block verschluckt Fehler (häufiges KI-Code-Muster)</strong><div class='sub'>Fehler explizit protokollieren oder strukturiert weiterreichen.</div><div class='code-snip'>} catch (err) {}</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-medium'>MEDIUM</span></td><td><code>RS_PANIC_UNWRAP</code></td><td><code>worker/checksum.rs:3</code></td><td><strong>Möglichen Panic für ungültige Werte prüfen</strong><div class='sub'>.unwrap() kann zur Laufzeit panicken; Result/Option sauber mit &#x27;?&#x27; oder Fehlerbehandlung propagieren.</div><div class='code-snip'>raw.trim().parse::&lt;u16&gt;().unwrap()</div></td><td>&#10003; Disk</td></tr><tr><td><span class='badge sev-low'>LOW</span></td><td><code>JS_TYPE_ESCAPE</code></td><td><code>frontend/invoice_widget.ts:2</code></td><td><strong>TypeScript-Typsicherheit umgangen (@ts-ignore / @ts-nocheck)</strong><div class='sub'>Typfehler sauber beheben statt Compiler-Prüfungen zu unterdrücken.</div><div class='code-snip'>// @ts-ignore</div></td><td>&#10003; Disk</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>3. Dubletten &amp; Copy-Paste-Cluster</h2>
+    <ul><li><strong>Exakte Dublette</strong> (23 Zeilen, SHA <code>93123ad39c5df6e6</code>): <code>backend/csv_importer.py</code>, <code>legacy/csv_importer_copy.py</code></li><li><strong>Near-Duplicate (74.1 %)</strong>: <code>backend/csv_importer.py</code> &harr; <code>legacy/csv_importer_v2.py</code></li><li><strong>Near-Duplicate (74.1 %)</strong>: <code>legacy/csv_importer_copy.py</code> &harr; <code>legacy/csv_importer_v2.py</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h2>4. Direkt wiederverwendbare / extrahierbare Module</h2>
+    <ul><li><code>backend/currency_utils.py</code> — Python, 24 Code-Zeilen, 4 Funktionen (Fan-In: 0, Fan-Out: 0)</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>5. DACH-DSGVO &amp; EU-CRA-Hygiene-Check</h2>
+    <table>
+      <thead><tr><th>Prüfpunkt</th><th>Standard</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody><tr><td>Keine hartcodierten Secrets im Quellcode</td><td>DSGVO Art. 32 / EU-CRA Annex I</td><td><span class='pill fail'>OFFEN</span></td><td>1 hartcodierte(s) Secret(s) gefunden</td></tr><tr><td>Reproduzierbare Abhängigkeiten (Lockfile vorhanden)</td><td>EU-CRA SBOM / Supply-Chain-Hygiene</td><td><span class='pill fail'>OFFEN</span></td><td>Kein Lockfile (package-lock.json / Cargo.lock / poetry.lock / uv.lock) gefunden</td></tr><tr><td>TLS-Verifikation nirgends deaktiviert</td><td>DSGVO Art. 32 / Transport-Sicherheit</td><td><span class='pill fail'>OFFEN</span></td><td>1 TLS-Bypass-Stelle(n) gefunden</td></tr><tr><td>Automatisierte Test-Dateien im Repository vorhanden</td><td>Qualitätssicherung / AI-Debt-Schutz</td><td><span class='pill fail'>OFFEN</span></td><td>Keine Testdateien (*test*/*spec*) gefunden</td></tr><tr><td>.gitignore schützt .env-Dateien</td><td>Secret-Hygiene</td><td><span class='pill fail'>OFFEN</span></td><td>.gitignore fehlt oder enthält kein .env-Muster</td></tr><tr><td>SECURITY.md (Schwachstellen-Meldeweg) vorhanden</td><td>EU-CRA Annex I Teil II</td><td><span class='pill fail'>OFFEN</span></td><td>SECURITY.md fehlt (empfohlen für EU-CRA-Konformität)</td></tr><tr><td>LICENSE-Datei vorhanden</td><td>Lizenz- &amp; IP-Klarheit</td><td><span class='pill fail'>OFFEN</span></td><td>Keine LICENSE-Datei im Wurzelverzeichnis</td></tr></tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
