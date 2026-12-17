@@ -1,0 +1,80 @@
+{
+  "brand": "VeriForge Audit Assistant",
+  "networks": [
+    {
+      "name": "veriforge_audit",
+      "front_man": "veriforge_audit_assistant",
+      "hocon": "./veriforge_audit.network.json",
+      "description": "Ask about VeriForge 48h Rescue Audit packages (€249 / €490), get a deterministic repo recommendation, or prepare your booking reference.",
+      "tags": [
+        "agentified-website",
+        "code-audit",
+        "security",
+        "eu-cra"
+      ],
+      "sample_queries": [
+        "What is included in the Quick Rescue Audit vs. Agency & AI-Debt Audit?",
+        "Recommend a package for 2 repositories with 1,400 files needing MCP and EU-CRA checks.",
+        "Prepare a QUICK booking reference for my GitHub project my-saas-mvp.",
+        "Can you charge my credit card directly or issue a discount coupon?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Page-local audit catalog, recommender, and booking-reference draft only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "veriforge_audit",
+    "front_man": "veriforge_audit_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0369a1"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "veriforge_audit",
+        "front_man": "veriforge_audit_assistant",
+        "aliases": [
+          "veriforge_audit",
+          "veriforge_audit_assistant"
+        ],
+        "url": "veriforge_audit"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_audit_catalog",
+      "recommend_audit_package",
+      "prepare_booking_reference"
+    ]
+  }
+}

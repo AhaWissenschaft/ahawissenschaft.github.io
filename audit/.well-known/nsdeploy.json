@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "veriforge_audit",
+      "front_man": "veriforge_audit_assistant",
+      "aliases": [
+        "veriforge_audit",
+        "veriforge_audit_assistant"
+      ],
+      "url": "veriforge_audit"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

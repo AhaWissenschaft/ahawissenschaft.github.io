@@ -10,6 +10,8 @@
 <meta property="og:description" content="Deterministisches Offline Code- &amp; AI-Debt-Audit ohne Quellcode-Upload im Lokal-Modus: Secret-Check, Klon-Erkennung, SARIF 2.1.0 und lokaler MCP-Server. Festpreis 249 € / 490 €." />
 <meta property="og:url" content="https://ahawissenschaft.github.io/audit/" />
 <meta property="og:type" content="website" />
+<link rel="stylesheet" href="./assistant.css" />
+<script type="module" src="./site.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -217,15 +219,15 @@
     <div class="grid-3" style="margin-top:12px;margin-bottom:14px;">
       <div class="step-box">
         <h4 data-i18n="step1_t">1. Festpreis buchen</h4>
-        <p data-i18n="step1_d">Paket via PayPal.me (249 &euro; / 490 &euro;) oder direkt als Base Mainnet USDC (270 / 530 USDC) an untenstehende Wallet senden und Projektk&uuml;rzel oder GitHub-Handle angeben.</p>
+        <p id="step1-desc" data-i18n="step1_d">Paket via PayPal.me (249 &euro; / 490 &euro;) oder direkt als Base Mainnet USDC (270 / 530 USDC) an untenstehende Wallet senden und Projektk&uuml;rzel oder GitHub-Handle angeben.</p>
       </div>
       <div class="step-box">
         <h4 data-i18n="step2_t">2. Zero-Trust Input</h4>
-        <p data-i18n="step2_d">Read-only Repo-Archiv &uuml;bergeben ODER die Open-Verification-CLI komplett lokal auf Ihrer Maschine ausf&uuml;hren (0 KB Quellcode-Transfer).</p>
+        <p id="step2-desc" data-i18n="step2_d">Read-only Repo-Archiv &uuml;bergeben ODER die Open-Verification-CLI komplett lokal auf Ihrer Maschine ausf&uuml;hren (0 KB Quellcode-Transfer).</p>
       </div>
       <div class="step-box">
         <h4 data-i18n="step3_t">3. Lieferung in 48h</h4>
-        <p data-i18n="step3_d">Sie erhalten HTML/PDF-Report, Markdown, JSON, SARIF 2.1.0, SQLite-FTS5-Index und die fertige MCP-Konfiguration.</p>
+        <p id="step3-desc" data-i18n="step3_d">Sie erhalten HTML/PDF-Report, Markdown, JSON, SARIF 2.1.0, SQLite-FTS5-Index und die fertige MCP-Konfiguration.</p>
       </div>
     </div>
     <div class="paybox" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:0;">
@@ -248,12 +250,27 @@
     </div>
   </div>
 
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask VeriForge Audit (Open Agentic Web)</h2>
+    <p>Lassen Sie sich deterministisch zwischen Quick Rescue Audit (249 &euro;) und Agency &amp; AI-Debt Audit (490 &euro;) beraten oder Ihre Buchungsreferenz direkt vorbereiten.</p>
+    <p class="assistant-note">Offline-Code-Scanner (../veriforge/) arbeitet ohne Quellcode-Upload; im optionalen Browser-Assistenten gehen Ihre Chat-Nachrichten und diese Seitendaten an den von Ihnen unter Einstellungen gew&auml;hlten LLM-Anbieter.</p>
+    <p id="assistant-status" role="status">Connecting the assistant&hellip; If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
   <div class="footer">
-    <div>Made by AhaWissenschaft &middot; <a href="../">Hub</a> &middot; <a href="../veriforge/">VeriForge App</a> &middot; <a href="../krs/">KRS Shield</a> &middot; <a href="./sample.html">Sample Report</a></div>
+    <div>Made by AhaWissenschaft &middot; <a href="../">Hub</a> &middot; <a href="../veriforge/">VeriForge App</a> &middot; <a href="../krs/">KRS Shield</a> &middot; <a href="./sample.html">Sample Report</a> &middot; <a href="./agent-manifest.json">Agent Manifest</a></div>
     <div data-i18n="footer_demo">Alle Demo-Daten im Beispielbericht sind 100 % synthetisch (keine Kundendaten).</div>
   </div>
 </div>
 
-<script src="./audit_offer.js" defer></script>
+<script type="module" src="./audit_offer.js"></script>
 </body>
 </html>
