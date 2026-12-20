@@ -137,8 +137,14 @@ test("the public manifest, bridge manifest, and network expose one identical act
   assert.ok(frontMan, "Missing front agent.");
   assert.deepEqual(frontMan.tools, [ACTION_CONTRACT.toolName]);
 
-  const toolbox = network.tools.find(tool => tool.toolbox === ACTION_CONTRACT.toolName);
+  const toolboxAgents = network.tools.filter(tool => typeof tool.toolbox === "string");
+  assert.deepEqual(toolboxAgents.map(tool => tool.toolbox), [ACTION_CONTRACT.toolName]);
+  const toolbox = toolboxAgents[0];
   assert.ok(toolbox, "The network does not map its only action to the registered tool.");
+  const serializedNetwork = JSON.stringify(network);
+  for (const removedAction of ["get_audit_catalog", "recommend_audit_package", "prepare_booking_reference"]) {
+    assert.equal(serializedNetwork.includes(removedAction), false, `Stale action remains: ${removedAction}`);
+  }
   assert.equal(toolbox.name, ACTION_CONTRACT.toolName);
   assert.equal(toolbox.description, ACTION_CONTRACT.description);
   assert.deepEqual(toolbox.inputSchema, ACTION_CONTRACT.inputSchema);
