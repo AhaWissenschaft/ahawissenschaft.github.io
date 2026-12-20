@@ -52,9 +52,13 @@ function relativeModuleSpecifiers(source, filename) {
     [...source.matchAll(/\bimport\s*\(\s*["'][^"']+["']\s*\)/g)].map(match => match.index)
   );
   for (const match of source.matchAll(/\bimport\s*\(/g)) {
+    if (literalDynamicOffsets.has(match.index)) continue;
+    // The runtime's action loader intentionally resolves a manifest-declared module
+    // path at runtime. The manifest module paths are checked against the file tree below.
     assert.ok(
-      literalDynamicOffsets.has(match.index),
-      `Computed dynamic import needs explicit review in ${filename} at offset ${match.index}`
+      filename.endsWith(path.join("runtime", "action-transport.js"))
+        && source.includes("import(sameOriginAsset(scope.base, path))"),
+      `Unreviewed computed dynamic import in ${filename} at offset ${match.index}`
     );
   }
   return specifiers;
@@ -125,6 +129,8 @@ test("the public manifest, bridge manifest, and network expose one identical act
   assert.deepEqual(toolbox.outputSchema, ACTION_CONTRACT.outputSchema);
 
   assert.equal(bridgeManifest.actions.module, "./bridge-actions.js");
+  await assertRelativeTargetExists(path.join(AUDIT_DIR, "agent-manifest.json"), manifest.actions.module);
+  await assertRelativeTargetExists(path.join(AUDIT_DIR, "bridge/agent-manifest.json"), bridgeManifest.actions.module);
   const bridgeHtml = await readFile(path.join(AUDIT_DIR, "bridge/action-bridge.html"), "utf8");
   assert.match(bridgeHtml, /..\/runtime\/action-bridge\.js/);
   assert.match(bridgeHtml, /get_audit_documentation/);
