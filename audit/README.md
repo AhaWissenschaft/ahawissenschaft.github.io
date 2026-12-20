@@ -1,31 +1,44 @@
-# VeriForge Audit — Open Agentic Website (`ahawissenschaft.github.io/audit/`)
+# VeriForge Audit — public documentation mirror
 
-VeriForge Audit provides deterministic local code security & AI-debt rescue audits (`QUICK` €249 / 270 USDC, `AGENCY` €490 / 530 USDC) alongside 19 pay-per-call x402 API endpoints on Base Mainnet USDC (`https://syntravariga-revenue-router.fly.dev`).
+The GitHub Pages route `/audit/` is intentionally a small, static documentation page. It describes the project and points visitors to the production documentation and service-discovery resources hosted by the SyntraVariga Revenue Router.
 
-## Open Agentic Web Discovery & Network
+- **Static documentation page:** https://ahawissenschaft.github.io/audit/
+- **Production project documentation:** https://syntravariga-revenue-router.fly.dev/audit
+- **Free browser app:** https://syntravariga-revenue-router.fly.dev/app/
+- **Synthetic sample report:** https://syntravariga-revenue-router.fly.dev/audit/sample
+- **x402 developer documentation:** https://syntravariga-revenue-router.fly.dev/x402-docs
+- **x402 discovery manifest:** https://syntravariga-revenue-router.fly.dev/.well-known/x402
+- **OpenAPI specification:** https://syntravariga-revenue-router.fly.dev/openapi.json
 
-- **Published Agent Manifest:** `https://ahawissenschaft.github.io/audit/agent-manifest.json`
-- **Network Definition:** `https://ahawissenschaft.github.io/audit/veriforge_audit.network.json`
-- **Network Name / Tool URL (for partner agent sites):** `https://ahawissenschaft.github.io/audit/veriforge_audit`
-- **Discovery Files:** `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json`, `agent-mcp.json`
+## Open Agentic Web discovery
 
-### Exposed Actions
+The public manifests are:
 
-| Action | Effect | Scope | Description |
+- `agent-manifest.json`
+- `veriforge_audit.network.json`
+- `bridge/agent-manifest.json`
+- `bridge/action-bridge.html`
+
+The network exposes exactly one action:
+
+| Action | Effect | Scope | Purpose |
 |---|---|---|---|
-| `get_audit_catalog` | `read` | Local + Bridge (`*`) | Returns fixed-price packages, deliverables, workflow steps, x402 info, and current draft version. |
-| `recommend_audit_package` | `read` | Local + Bridge (`*`) | Deterministically recommends Free browser scanner, `QUICK`, `AGENCY`, or multi-pack based on repo & file counts. |
-| `prepare_booking_reference` | `write` | Local only | Fills the undoable booking-reference draft (`VF-<PKG>-<HANDLE>`) on the page; performs no external checkout. |
+| `get_audit_documentation` | `read` | Local + Bridge (`*`) | Returns the public project description and the published documentation/discovery URLs. |
 
-Partner agent sites calling `https://ahawissenschaft.github.io/audit/veriforge_audit` receive only the public read actions shared via `bridge/bridge-actions.js` and run them inside the visitor's browser using the visitor's key/model.
+The same action contract and response schema are mirrored in the site manifest, bridge manifest, and network metadata. Both local and bridge registrations import the same implementation from `documentation-data.js`.
 
-## Privacy Notice
+The action is deliberately limited. It returns no prices, package catalogue, package recommendations, booking references, payment instructions, account data, order status, or paid-API results. It does not call any Revenue Router endpoint; links are references, not uptime checks.
 
-- The **offline code scanner** (`../veriforge/`) processes files locally in the browser (`0 KB` file upload).
-- When using the **optional Open Agentic Web chat assistant**, visitor messages and the public page state/pricing read by the assistant are sent to the LLM provider configured by the visitor in **AI model settings**. To clear a saved key after trying your own key, click **Delete setup** under Advanced settings and close the browser tab.
+The bridge page loads `runtime/action-bridge.js`, which reads `bridge/agent-manifest.json` and registers the action from `bridge/bridge-actions.js`. It must remain frameable so partner agents can invoke the read-only action.
 
-## Local Verification (Node.js 22+)
+## Local verification
+
+With Node.js 22 or newer:
 
 ```sh
 node --test "audit/tests/*.test.mjs"
 ```
+
+The test suite checks the manifest/contract synchronisation, executes the local and bridge action implementations and validates their complete JSON payloads, resolves relative static/dynamic imports, and rejects legacy `onrender.com` references anywhere in the audit bundle.
+
+A browser-level check is also required before release: load `/audit/` and `bridge/action-bridge.html`, capture `console.error` and `pageerror`, and invoke every registered action. After deployment, repeat the same checks against the live GitHub Pages URLs and run the cross-origin and Rayo checks. A successful HTTP status alone is not an execution result.
