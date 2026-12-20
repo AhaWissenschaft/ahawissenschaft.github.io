@@ -36,9 +36,9 @@ async function walkFiles(directory) {
 function relativeModuleSpecifiers(source, filename) {
   const specifiers = [];
   const patterns = [
-    /^\\s*import\\s+(?:[^'"\\n]+?\\s+from\\s+)?["']([^"']+)["']/gm,
-    /^\\s*export\\s+(?:\\*|\\{[^\\n]*\\})\\s+from\\s+["']([^"']+)["']/gm,
-    /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g
+    /^\s*import\s+(?:[^'"\n]+?\s+from\s+)?["']([^"']+)["']/gm,
+    /^\s*export\s+(?:\*|\{[^\n]*\})\s+from\s+["']([^"']+)["']/gm,
+    /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g
   ];
   for (const pattern of patterns) {
     for (const match of source.matchAll(pattern)) {
@@ -49,9 +49,9 @@ function relativeModuleSpecifiers(source, filename) {
   // A computed dynamic import cannot be resolved by this static gate and must be
   // reviewed explicitly rather than silently treated as a successful check.
   const literalDynamicOffsets = new Set(
-    [...source.matchAll(/\\bimport\\s*\\(\\s*["'][^"']+["']\\s*\\)/g)].map(match => match.index)
+    [...source.matchAll(/\bimport\s*\(\s*["'][^"']+["']\s*\)/g)].map(match => match.index)
   );
-  for (const match of source.matchAll(/\\bimport\\s*\\(/g)) {
+  for (const match of source.matchAll(/\bimport\s*\(/g)) {
     assert.ok(
       literalDynamicOffsets.has(match.index),
       `Computed dynamic import needs explicit review in ${filename} at offset ${match.index}`
@@ -126,7 +126,7 @@ test("the public manifest, bridge manifest, and network expose one identical act
 
   assert.equal(bridgeManifest.actions.module, "./bridge-actions.js");
   const bridgeHtml = await readFile(path.join(AUDIT_DIR, "bridge/action-bridge.html"), "utf8");
-  assert.match(bridgeHtml, /..\\/runtime\\/action-bridge\\.js/);
+  assert.match(bridgeHtml, /..\/runtime\/action-bridge\.js/);
   assert.match(bridgeHtml, /get_audit_documentation/);
 });
 
@@ -190,7 +190,7 @@ test("every relative static and dynamic JavaScript import and HTML module script
       }
     } else if (ext === ".html") {
       const source = await readFile(filename, "utf8");
-      for (const match of source.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+      for (const match of source.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
         if (match[1].startsWith(".")) {
           await assertRelativeTargetExists(filename, match[1]);
           checkedImports++;
@@ -206,7 +206,7 @@ test("no stale Render host remains anywhere in the audit documentation bundle", 
   const matches = [];
   for (const filename of files) {
     const content = await readFile(filename, "utf8");
-    if (/\\.onrender\\.com/i.test(content)) matches.push(path.relative(AUDIT_DIR, filename));
+    if (/\.onrender\.com/i.test(content)) matches.push(path.relative(AUDIT_DIR, filename));
   }
   assert.deepEqual(matches, []);
 });
