@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { ActionRegistry } from "../runtime/actions.js";
+import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import {
   ACTION_CONTRACT,
   createAuditDocumentationAction,
@@ -143,6 +144,14 @@ test("the public manifest, bridge manifest, and network expose one identical act
   const bridgeHtml = await readFile(path.join(AUDIT_DIR, "bridge/action-bridge.html"), "utf8");
   assert.match(bridgeHtml, /..\/runtime\/action-bridge\.js/);
   assert.match(bridgeHtml, /get_audit_documentation/);
+});
+
+test("network definition passes the runtime's structural and front-agent validation", async () => {
+  const config = await readJson("veriforge_audit.network.json");
+  const network = new AgentNetwork(config, "veriforge_audit");
+  const validation = validateNetwork(network);
+  assert.deepEqual(validation.errors, [], JSON.stringify(validation.errors));
+  assert.ok(network.findFrontMan(), "The network has no resolvable front agent.");
 });
 
 test("the local action is genuinely read-only and returns its validated JSON payload", async () => {
