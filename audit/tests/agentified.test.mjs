@@ -1,189 +1,212 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile, readdir, stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
+
 import { ActionRegistry } from "../runtime/actions.js";
-import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
-import { buildToolTable, dispatchToolCall, runAgent } from "../runtime/runner.js";
-import { TraceBus } from "../runtime/trace.js";
-import { StubDocument } from "./stub_document.mjs";
-import { StubElement } from "./stub_element.mjs";
-import { StubOption } from "./stub_option.mjs";
-import { ScriptedModel } from "./scripted_model.mjs";
+import {
+  ACTION_CONTRACT,
+  createAuditDocumentationAction,
+  getAuditDocumentation
+} from "../documentation-data.js";
+import { registerActions as registerSiteActions } from "../site-actions.js";
+import { registerActions as registerBridgeActions } from "../bridge/bridge-actions.js";
 
-const NETWORK_NAME = "veriforge_audit";
-const BASE = "http://localhost:8080";
-const CALL_BUDGET = 16000;
+const AUDIT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ACTION_SCOPE = {
+  base: "https://ahawissenschaft.github.io/audit",
+  network: "veriforge_audit"
+};
 
-globalThis.document = StubDocument.fromHtml(
-  await readFile(new URL("../index.html", import.meta.url), "utf8"),
-  `${BASE}/`
-);
-globalThis.Option = StubOption;
-
-const { registerActions } = await import("../site-actions.js");
-const { registerActions: registerBridgeActions } = await import("../bridge/bridge-actions.js");
-const { AssistantMount } = await import("../site.js");
-
-async function loadBundle() {
-  const config = JSON.parse(await readFile(new URL(`../${NETWORK_NAME}.network.json`, import.meta.url), "utf8"));
-  const manifest = JSON.parse(await readFile(new URL("../agent-manifest.json", import.meta.url), "utf8"));
-  return { config, manifest, network: new AgentNetwork(config, NETWORK_NAME) };
+async function readJson(relativePath) {
+  return JSON.parse(await readFile(path.join(AUDIT_DIR, relativePath), "utf8"));
 }
 
-function scope() {
-  return { base: BASE, network: NETWORK_NAME };
+async function walkFiles(directory) {
+  const found = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) found.push(...await walkFiles(fullPath));
+    else if (entry.isFile()) found.push(fullPath);
+  }
+  return found;
 }
 
-async function buildRegistry(registrar = registerActions) {
+function relativeModuleSpecifiers(source, filename) {
+  const specifiers = [];
+  const patterns = [
+    /^\\s*import\\s+(?:[^'"\\n]+?\\s+from\\s+)?["']([^"']+)["']/gm,
+    /^\\s*export\\s+(?:\\*|\\{[^\\n]*\\})\\s+from\\s+["']([^"']+)["']/gm,
+    /\\bimport\\s*\\(\\s*["']([^"']+)["']\\s*\\)/g
+  ];
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      if (match[1].startsWith(".")) specifiers.push({ specifier: match[1], offset: match.index });
+    }
+  }
+
+  // A computed dynamic import cannot be resolved by this static gate and must be
+  // reviewed explicitly rather than silently treated as a successful check.
+  const literalDynamicOffsets = new Set(
+    [...source.matchAll(/\\bimport\\s*\\(\\s*["'][^"']+["']\\s*\\)/g)].map(match => match.index)
+  );
+  for (const match of source.matchAll(/\\bimport\\s*\\(/g)) {
+    assert.ok(
+      literalDynamicOffsets.has(match.index),
+      `Computed dynamic import needs explicit review in ${filename} at offset ${match.index}`
+    );
+  }
+  return specifiers;
+}
+
+async function assertRelativeTargetExists(importer, specifier) {
+  const clean = specifier.split(/[?#]/, 1)[0];
+  const base = path.resolve(path.dirname(importer), clean);
+  const candidates = [
+    base,
+    base + ".js",
+    base + ".mjs",
+    base + ".json",
+    path.join(base, "index.js"),
+    path.join(base, "index.mjs")
+  ];
+  for (const candidate of candidates) {
+    try {
+      const info = await stat(candidate);
+      if (info.isFile()) return;
+    } catch {}
+  }
+  assert.fail(`Missing relative module: ${path.relative(AUDIT_DIR, importer)} -> ${specifier}`);
+}
+
+function registryFor(registrar) {
   const registry = new ActionRegistry();
-  await registrar({ register: registry.register.bind(registry, scope()) });
+  registrar({
+    register: (definition) => registry.register(ACTION_SCOPE, definition)
+  });
   return registry;
 }
 
-function makeCtx(loaded, registry, model, confirm = async () => true) {
-  return {
-    network: loaded.network,
-    manifest: loaded.manifest,
-    actions: registry,
-    baseOrigin: BASE,
-    displayOrigin: new URL(BASE).host,
-    trace: new TraceBus(),
-    isTop: true,
-    frontMan: loaded.network.findFrontMan(),
-    history: [],
-    llm: model,
-    confirmWebsiteActions: confirm
-  };
+async function runSingleAction(registry) {
+  const [entry] = registry.catalog(ACTION_SCOPE);
+  assert.ok(entry, "The documentation action was not registered.");
+  const plan = registry.prepare({
+    kind: "action",
+    action: entry.ref,
+    arguments: {}
+  });
+  const receipts = await registry.execute(plan, async () => true, "documentation-action-test");
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].status, "succeeded");
+  return { entry, receipt: receipts[0], payload: receipts[0].result };
 }
 
-function findRef(registry, name) {
-  const match = registry.catalog(scope()).find((entry) => entry.name === name);
-  if (!match) throw new Error(`Action ${name} not registered`);
-  return match.ref;
-}
+test("the public manifest, bridge manifest, and network expose one identical action contract", async () => {
+  const manifest = await readJson("agent-manifest.json");
+  const bridgeManifest = await readJson("bridge/agent-manifest.json");
+  const network = await readJson("veriforge_audit.network.json");
 
-test("network is valid and passes kernel & grounding rules", async () => {
-  const { config, manifest, network } = await loadBundle();
-  const validation = validateNetwork(network);
-  assert.deepEqual(validation.errors, [], JSON.stringify(validation.errors));
-  assert.ok(network.findFrontMan(), "Missing front man");
-  const serialized = JSON.stringify({ config, manifest });
-  assert.equal(/TODO|<Site name>|<network_name>|demo_mode/i.test(serialized), false);
+  assert.deepEqual(manifest.actions.agentTools, [ACTION_CONTRACT.name]);
+  assert.deepEqual(manifest.actions.contract, ACTION_CONTRACT);
+  assert.deepEqual(bridgeManifest.actions.agentTools, [ACTION_CONTRACT.name]);
+  assert.deepEqual(bridgeManifest.actions.contract, ACTION_CONTRACT);
+  assert.deepEqual(network.metadata.action_contracts, [ACTION_CONTRACT]);
+
+  const frontMan = network.tools.find(tool => tool.name === "veriforge_audit_assistant");
+  assert.ok(frontMan, "Missing front agent.");
+  assert.deepEqual(frontMan.tools, [ACTION_CONTRACT.toolName]);
+
+  const toolbox = network.tools.find(tool => tool.toolbox === ACTION_CONTRACT.toolName);
+  assert.ok(toolbox, "The network does not map its only action to the registered tool.");
+  assert.equal(toolbox.name, ACTION_CONTRACT.toolName);
+  assert.equal(toolbox.description, ACTION_CONTRACT.description);
+  assert.deepEqual(toolbox.inputSchema, ACTION_CONTRACT.inputSchema);
+  assert.deepEqual(toolbox.outputSchema, ACTION_CONTRACT.outputSchema);
+
+  assert.equal(bridgeManifest.actions.module, "./bridge-actions.js");
+  const bridgeHtml = await readFile(path.join(AUDIT_DIR, "bridge/action-bridge.html"), "utf8");
+  assert.match(bridgeHtml, /..\\/runtime\\/action-bridge\\.js/);
+  assert.match(bridgeHtml, /get_audit_documentation/);
 });
 
-test("registered actions match agent-manifest.json", async () => {
-  const { manifest } = await loadBundle();
-  const registry = await buildRegistry();
-  const registered = registry.catalog(scope()).map((e) => e.name).sort();
-  assert.deepEqual(registered, [...manifest.actions.agentTools].sort());
+test("the local action is genuinely read-only and returns its validated JSON payload", async () => {
+  const registry = registryFor(registerSiteActions);
+  const entries = registry.catalog(ACTION_SCOPE);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].name, ACTION_CONTRACT.name);
+  assert.equal(entries[0].effect, "read");
+  assert.equal(entries[0].availability, "local-only");
+
+  const { receipt, payload } = await runSingleAction(registry);
+  assert.equal(receipt.action.endsWith("#get_audit_documentation"), true);
+  assert.deepEqual(payload, getAuditDocumentation());
+  assert.equal(payload.scope.readOnly, true);
+  assert.equal(payload.scope.includesPricing, false);
+  assert.equal(payload.scope.recommendsPackages, false);
+  assert.equal(payload.scope.supportsBookingOrPayment, false);
+  assert.equal(payload.scope.callsPaidEndpoints, false);
 });
 
-test("bridge actions expose only public read actions", async () => {
-  const bridgeRegistry = await buildRegistry(registerBridgeActions);
-  const entries = bridgeRegistry.catalog(scope());
-  assert.ok(entries.length >= 2);
-  for (const entry of entries) {
-    assert.equal(entry.effect, "read", `Bridge action ${entry.name} must stay read-only`);
+test("the partner bridge exposes exactly the same payload as one read-only action", async () => {
+  const registry = registryFor(registerBridgeActions);
+  const entries = registry.catalog(ACTION_SCOPE);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].name, ACTION_CONTRACT.name);
+  assert.equal(entries[0].effect, "read");
+  assert.equal(entries[0].availability, "bridge");
+
+  const { payload } = await runSingleAction(registry);
+  assert.deepEqual(payload, getAuditDocumentation());
+  assert.deepEqual(
+    createAuditDocumentationAction({ availability: "bridge", callerOrigins: ["*"] }).callerOrigins,
+    ["*"]
+  );
+});
+
+test("all documented discovery URLs use the active Fly.io host and no commercial data is returned", () => {
+  const payload = getAuditDocumentation();
+  assert.equal(payload.sourcePage, "https://ahawissenschaft.github.io/audit/");
+  assert.equal(payload.productionDocumentation, "https://syntravariga-revenue-router.fly.dev/audit");
+  for (const url of Object.values(payload.discoveryLinks)) {
+    const parsed = new URL(url);
+    assert.equal(parsed.protocol, "https:");
+    assert.equal(parsed.hostname, "syntravariga-revenue-router.fly.dev");
   }
+  assert.equal(payload.status.includes("live health check"), true);
+  assert.equal(payload.scope.includesPricing, false);
 });
 
-test("front agent reads audit catalog within token/char budget", async (t) => {
-  const loaded = await loadBundle();
-  const registry = await buildRegistry();
-  const model = new ScriptedModel([
-    { tool: "website_get_audit_catalog", arguments: {} },
-    { text: "Quick Rescue Audit is €249 and Agency Audit is €490." }
-  ]);
-  const ctx = makeCtx(loaded, registry, model);
-  const result = await runAgent(ctx, ctx.frontMan, "What packages do you offer?", null, []);
-  assert.ok(model.toolNames(0).includes("website_get_audit_catalog"));
-  assert.equal(model.toolResults(1)[0].status, "succeeded");
-  assert.equal(model.toolResults(1)[0].result.packages.QUICK.priceEur, 249);
-  assert.equal(model.toolResults(1)[0].result.packages.AGENCY.priceEur, 490);
-  assert.match(result.text, /249/);
-
-  const sent = model.calls[0];
-  const promptChars = sent.messages[0].content.length;
-  const toolsChars = JSON.stringify(sent.tools).length;
-  t.diagnostic(`Model call chars: prompt=${promptChars}, tools=${toolsChars}, total=${promptChars + toolsChars}`);
-  assert.ok(promptChars + toolsChars <= CALL_BUDGET);
+test("every relative static and dynamic JavaScript import and HTML module script resolves", async () => {
+  const files = await walkFiles(AUDIT_DIR);
+  let checkedImports = 0;
+  for (const filename of files) {
+    const ext = path.extname(filename).toLowerCase();
+    if (ext === ".js" || ext === ".mjs") {
+      const source = await readFile(filename, "utf8");
+      for (const { specifier } of relativeModuleSpecifiers(source, filename)) {
+        await assertRelativeTargetExists(filename, specifier);
+        checkedImports++;
+      }
+    } else if (ext === ".html") {
+      const source = await readFile(filename, "utf8");
+      for (const match of source.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+        if (match[1].startsWith(".")) {
+          await assertRelativeTargetExists(filename, match[1]);
+          checkedImports++;
+        }
+      }
+    }
+  }
+  assert.ok(checkedImports > 0, "The import gate did not inspect any modules.");
 });
 
-test("recommend_audit_package deterministically quotes tiers and validates inputs", async () => {
-  const loaded = await loadBundle();
-  const registry = await buildRegistry();
-  const ctx = makeCtx(loaded, registry, new ScriptedModel([]));
-  const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
-  const table = await buildToolTable(ctx, spec, [], null);
-  const recTool = table.toolByName.get("website_recommend_audit_package");
-
-  const rQuick = await dispatchToolCall(ctx, recTool, { repoCount: 1, approxFiles: 220, needsMcpOrCra: false }, null, []);
-  assert.equal(rQuick.status, "succeeded");
-  assert.equal(rQuick.result.recommendedPackage, "QUICK");
-
-  const rAgency = await dispatchToolCall(ctx, recTool, { repoCount: 2, approxFiles: 1400, needsMcpOrCra: true }, null, []);
-  assert.equal(rAgency.status, "succeeded");
-  assert.equal(rAgency.result.recommendedPackage, "AGENCY");
-
-  const rFree = await dispatchToolCall(ctx, recTool, { repoCount: 1, approxFiles: 40, preferFreeFirst: true }, null, []);
-  assert.equal(rFree.status, "succeeded");
-  assert.equal(rFree.result.recommendedPackage, "FREE_BROWSER_FIRST");
-
-  await assert.rejects(
-    dispatchToolCall(ctx, recTool, { repoCount: 0, approxFiles: 10 }, null, []),
-    /Invalid arguments/
-  );
-});
-
-test("prepare_booking_reference updates page DOM, refuses stale version, and leaves focus untouched", async () => {
-  const loaded = await loadBundle();
-  const registry = await buildRegistry();
-  const ctx = makeCtx(loaded, registry, new ScriptedModel([]));
-  const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
-  const table = await buildToolTable(ctx, spec, [], null);
-  const writeTool = table.toolByName.get("website_prepare_booking_reference");
-
-  const readBefore = await registry.execute(
-    registry.prepare({ kind: "action", action: findRef(registry, "get_audit_catalog"), arguments: {} }),
-    async () => true,
-    "read-before"
-  );
-  const v0 = readBefore[0].result.version;
-
-  const receipt = await dispatchToolCall(ctx, writeTool, {
-    packageCode: "AGENCY",
-    projectHandle: "my-saas-mvp",
-    expectedVersion: v0
-  }, null, []);
-  assert.equal(receipt.status, "succeeded");
-  assert.equal(receipt.result.ok, true);
-  assert.match(receipt.result.bookingPreview, /VF-AGENCY-my-saas-mvp/);
-  assert.equal(document.getElementById("audit-ref-input").value, "my-saas-mvp");
-  assert.match(document.getElementById("audit-ref-preview").textContent, /530 USDC/);
-
-  // Stale expectedVersion must fail cleanly without mutating version
-  const stale = await dispatchToolCall(ctx, writeTool, {
-    packageCode: "QUICK",
-    projectHandle: "other",
-    expectedVersion: v0
-  }, null, []);
-  assert.equal(stale.status, "succeeded");
-  assert.equal(stale.result.ok, false);
-  assert.equal(stale.result.field, "expectedVersion");
-
-  // Schema must reject unknown package codes
-  await assert.rejects(
-    dispatchToolCall(ctx, writeTool, { packageCode: "INVALID", projectHandle: "x", expectedVersion: receipt.result.version }, null, []),
-    /Invalid arguments/
-  );
-});
-
-test("assistant section and mount greeting have zero template placeholders", async () => {
-  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const section = /<section id="assistant"[\s\S]*?<\/section>/.exec(html);
-  assert.ok(section, "Missing #assistant section in audit/index.html");
-  assert.equal(/TODO|<Site name>/i.test(section[0]), false);
-  assert.equal(/TODO/i.test(AssistantMount.GREETING), false);
-  assert.equal(AssistantMount.needsKey({ mockLLM: false, publisherFundedLLM: false, byokKey: "" }), true);
-  assert.equal(AssistantMount.needsKey({ mockLLM: false, publisherFundedLLM: false, byokKey: "sk-test-1234" }), false);
+test("no stale Render host remains anywhere in the audit documentation bundle", async () => {
+  const files = await walkFiles(AUDIT_DIR);
+  const matches = [];
+  for (const filename of files) {
+    const content = await readFile(filename, "utf8");
+    if (/\\.onrender\\.com/i.test(content)) matches.push(path.relative(AUDIT_DIR, filename));
+  }
+  assert.deepEqual(matches, []);
 });
