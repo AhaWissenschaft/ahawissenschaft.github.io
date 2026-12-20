@@ -59,8 +59,11 @@ function relativeModuleSpecifiers(source, filename) {
     const sandboxBlobModule =
       filename.endsWith(path.join("runtime", "sandbox-worker.js"))
         && source.includes("import(blobUrl)");
+    const sandboxImportGuardRegex =
+      filename.endsWith(path.join("runtime", "sandbox.js"))
+        && source.includes("function assertNoExternalImports(code, url)");
     assert.ok(
-      manifestResolvedActionModule || sandboxBlobModule,
+      manifestResolvedActionModule || sandboxBlobModule || sandboxImportGuardRegex,
       `Unreviewed computed dynamic import in ${filename} at offset ${match.index}`
     );
   }
