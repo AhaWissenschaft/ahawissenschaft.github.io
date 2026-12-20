@@ -62,8 +62,11 @@ function relativeModuleSpecifiers(source, filename) {
     const sandboxImportGuardRegex =
       filename.endsWith(path.join("runtime", "sandbox.js"))
         && source.includes("function assertNoExternalImports(code, url)");
+    const thisTestsRegexSource =
+      filename.endsWith(path.join("tests", "agentified.test.mjs"))
+        && source.includes("function relativeModuleSpecifiers(source, filename)");
     assert.ok(
-      manifestResolvedActionModule || sandboxBlobModule || sandboxImportGuardRegex,
+      manifestResolvedActionModule || sandboxBlobModule || sandboxImportGuardRegex || thisTestsRegexSource,
       `Unreviewed computed dynamic import in ${filename} at offset ${match.index}`
     );
   }
