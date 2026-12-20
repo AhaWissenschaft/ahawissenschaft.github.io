@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TRELVAN v5.2 Verifier — x402 v2 &amp; MCP API</title>
+  <title>TRELVAN v5.4 Verifier — x402 v2 &amp; MCP API</title>
   <meta name="description" content="Deterministic verification, CDCL-SAT invariant checking, SSA-IR WebAssembly compilation, and NIST P-256 EC-Pedersen/Schnorr range-proof API for AI agents. Pay per call in USDC on Base Mainnet (eip155:8453)." />
+  <meta property="og:title" content="TRELVAN v5.4 Verifier — x402 v2 &amp; MCP API" />
+  <meta property="og:description" content="Deterministic verification, CDCL-SAT proofs, SSA-IR WASM compilation &amp; signed NIST P-256 Proof Dossiers on Base Mainnet USDC." />
+  <meta property="og:image" content="https://ahawissenschaft.github.io/trelvan/assets/trelvan-endcard.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ahawissenschaft.github.io/trelvan/assets/trelvan-endcard.jpg" />
   <link rel="canonical" href="https://ahawissenschaft.github.io/trelvan/" />
   <style>
     :root {
@@ -91,20 +96,51 @@
   <div class="wrap">
     <header>
       <div class="badge">Live · x402 v2 · Base Mainnet USDC (eip155:8453)</div>
-      <h1>TRELVAN v5.2 Verifier API</h1>
+      <h1>TRELVAN v5.4 Verifier API</h1>
       <p>
         Deterministic verification, CDCL-SAT invariant checking, SSA-IR WebAssembly compilation,
         and 128-bit NIST P-256 EC-Pedersen/Schnorr range-proof endpoints for AI agents.
         Pay per call in USDC with no accounts and no API keys.
       </p>
+      <div style="position:relative;max-width:360px;margin:18px 0 14px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#020617;">
+        <video id="trelvan-hero-video" autoplay muted loop playsinline poster="./assets/trelvan-endcard.jpg" style="display:block;width:100%;height:auto;">
+          <source src="./assets/trelvan-demo.mp4" type="video/mp4" />
+        </video>
+        <button id="trelvan-audio-btn" type="button" style="position:absolute;right:10px;bottom:10px;background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid rgba(148,163,184,0.45);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Unmute</button>
+      </div>
+      <script>
+        (function () {
+          var v = document.getElementById('trelvan-hero-video');
+          var b = document.getElementById('trelvan-audio-btn');
+          if (!v || !b) return;
+          b.addEventListener('click', function () {
+            v.muted = !v.muted;
+            b.textContent = v.muted ? 'Unmute' : 'Mute';
+          });
+        })();
+      </script>
       <div class="links">
-        <a class="btn primary" href="https://trelvan-core-api.fly.dev/mcp">Live /mcp Manifest</a>
-        <a class="btn" href="https://trelvan-core-api.fly.dev/health">Live /health</a>
-        <a class="btn" href="./mcp.json">mcp.json</a>
-        <a class="btn" href="./sample-dossier.json">sample-dossier.json</a>
-        <a class="btn" href="./llms.txt">llms.txt</a>
+        <a class="btn primary" href="https://trelvan-core-api.fly.dev/v1/sample">Free /v1/sample Dossier</a>
+        <a class="btn" href="./kernelbench-relu-dossier.json">Killer-Demo #1 (KernelBench ReLU)</a>
+        <a class="btn" href="https://trelvan-core-api.fly.dev/.well-known/mcp.json">MCP Manifest</a>
+        <a class="btn" href="https://trelvan-core-api.fly.dev/openapi.json">OpenAPI 3.1</a>
+        <a class="btn" href="https://github.com/AhaWissenschaft/trelvan-mcp">MIT Wrapper (trelvan-mcp)</a>
       </div>
     </header>
+
+    <section class="card">
+      <h2>Killer-Demo #1 — KernelBench <code>level1/19_ReLU.py</code> (MIT)</h2>
+      <p>
+        Reproducible before/after verification artifact referencing
+        <a href="https://github.com/ScalingIntelligence/KernelBench/blob/main/KernelBench/level1/19_ReLU.py">ScalingIntelligence/KernelBench 19_ReLU.py</a>:
+        includes a passing 3-vector SSA/WASM equivalence receipt (<code>0 ULP</code>, <code>198 B</code> validated <code>.wasm</code>),
+        a concrete <code>SAT</code> negative counterexample (<code>overflow-bug-finder</code>),
+        and a pinned NIST P-256 ECDSA signature verified offline.
+      </p>
+      <pre>npx -y trelvan-mcp verify-dossier kernelbench-relu-dossier.json \
+  --pinned-key 03D6E610F9504C6BCC4FC5BAE630C1EABB348CBE5DD5EFD270B5821E8DDB3D886C</pre>
+      <p style="margin-top:10px;"><a href="./kernelbench-relu-dossier.json">Download kernelbench-relu-dossier.json</a></p>
+    </section>
 
     <section class="card">
       <h2>Protocol &amp; Security Guarantees</h2>
