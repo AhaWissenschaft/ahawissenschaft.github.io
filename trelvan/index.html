@@ -129,15 +129,17 @@
     </header>
 
     <section class="card">
-      <h2>Killer-Demo #1 — KernelBench <code>level1/19_ReLU.py</code> (MIT)</h2>
+      <h2>Killer-Demo #1 &mdash; KernelBench <code>level1/19_ReLU.py</code> (MIT)</h2>
       <p>
-        Reproducible before/after verification artifact referencing
-        <a href="https://github.com/ScalingIntelligence/KernelBench/blob/main/KernelBench/level1/19_ReLU.py">ScalingIntelligence/KernelBench 19_ReLU.py</a>:
-        includes a passing 3-vector SSA/WASM equivalence receipt (<code>0 ULP</code>, <code>198 B</code> validated <code>.wasm</code>),
-        a concrete <code>SAT</code> negative counterexample (<code>overflow-bug-finder</code>),
-        and a pinned NIST P-256 ECDSA signature verified offline.
+        Reproducible differential test of the reference <code>ReLU(x) = max(0, x)</code> against a buggy candidate
+        <code>f(x) = x</code> (identity), both compiled to real validated <code>.wasm</code> and executed.
+        On non-negative inputs <code>[0, 0.5, 3.25]</code> (what <code>torch.rand</code> in
+        <a href="https://github.com/ScalingIntelligence/KernelBench/blob/main/KernelBench/level1/19_ReLU.py">19_ReLU.py</a> produces) both match exactly;
+        on negative inputs <code>[-0.25, -1.5, -42.0]</code> they diverge (e.g. <code>x = -1.5</code>: reference <code>0</code> vs candidate <code>-1.5</code>).
+        Verdict: <strong>NON_EQUIVALENT</strong>. The comparison block carries its own NIST P-256 signature; the
+        embedded base dossier is the pinned TRELVAN preset self-check.
       </p>
-      <pre>npx -y trelvan-mcp verify-dossier kernelbench-relu-dossier.json \
+      <pre>npx -y @ahawissenschaft/trelvan-mcp verify-dossier kernelbench-relu-dossier.json \
   --pinned-key 03D6E610F9504C6BCC4FC5BAE630C1EABB348CBE5DD5EFD270B5821E8DDB3D886C</pre>
       <p style="margin-top:10px;"><a href="./kernelbench-relu-dossier.json">Download kernelbench-relu-dossier.json</a></p>
     </section>
