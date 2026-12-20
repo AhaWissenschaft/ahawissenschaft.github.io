@@ -53,8 +53,6 @@ function relativeModuleSpecifiers(source, filename) {
   );
   for (const match of source.matchAll(/\bimport\s*\(/g)) {
     if (literalDynamicOffsets.has(match.index)) continue;
-    // The action loader intentionally resolves a path declared by a manifest at runtime.
-    // The site and bridge manifest module paths are separately resolved below.
     const manifestResolvedActionModule =
       filename.endsWith(path.join("runtime", "action-transport.js"))
         && source.includes("import(sameOriginAsset(scope.base, path))");
