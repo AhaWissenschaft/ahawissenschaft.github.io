@@ -6,6 +6,114 @@
   ],
   "actions": {
     "version": 1,
-    "module": "./bridge-actions.js"
+    "module": "./bridge-actions.js",
+    "agentTools": [
+      "get_audit_documentation"
+    ],
+    "contract": {
+      "name": "get_audit_documentation",
+      "toolName": "website_get_audit_documentation",
+      "description": "Return the current public VeriForge Audit documentation summary and the production Revenue Router discovery links. Read-only; no catalog data, pricing, recommendations, booking, payments, or paid API calls.",
+      "effect": "read",
+      "availability": [
+        "local-only",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "pageMode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "sourcePage": {
+            "type": "string"
+          },
+          "productionDocumentation": {
+            "type": "string"
+          },
+          "discoveryLinks": {
+            "type": "object",
+            "properties": {
+              "freeBrowserApp": {
+                "type": "string"
+              },
+              "sampleReport": {
+                "type": "string"
+              },
+              "x402DeveloperDocs": {
+                "type": "string"
+              },
+              "x402DiscoveryManifest": {
+                "type": "string"
+              },
+              "openApiSpecification": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "freeBrowserApp",
+              "sampleReport",
+              "x402DeveloperDocs",
+              "x402DiscoveryManifest",
+              "openApiSpecification"
+            ],
+            "additionalProperties": false
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "readOnly": {
+                "type": "boolean"
+              },
+              "includesPricing": {
+                "type": "boolean"
+              },
+              "recommendsPackages": {
+                "type": "boolean"
+              },
+              "supportsBookingOrPayment": {
+                "type": "boolean"
+              },
+              "callsPaidEndpoints": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "readOnly",
+              "includesPricing",
+              "recommendsPackages",
+              "supportsBookingOrPayment",
+              "callsPaidEndpoints"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "project",
+          "description",
+          "pageMode",
+          "status",
+          "sourcePage",
+          "productionDocumentation",
+          "discoveryLinks",
+          "scope"
+        ],
+        "additionalProperties": false
+      }
+    }
   }
 }
