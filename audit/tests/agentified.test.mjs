@@ -55,9 +55,14 @@ function relativeModuleSpecifiers(source, filename) {
     if (literalDynamicOffsets.has(match.index)) continue;
     // The action loader intentionally resolves a path declared by a manifest at runtime.
     // The site and bridge manifest module paths are separately resolved below.
-    assert.ok(
+    const manifestResolvedActionModule =
       filename.endsWith(path.join("runtime", "action-transport.js"))
-        && source.includes("import(sameOriginAsset(scope.base, path))"),
+        && source.includes("import(sameOriginAsset(scope.base, path))");
+    const sandboxBlobModule =
+      filename.endsWith(path.join("runtime", "sandbox-worker.js"))
+        && source.includes("import(blobUrl)");
+    assert.ok(
+      manifestResolvedActionModule || sandboxBlobModule,
       `Unreviewed computed dynamic import in ${filename} at offset ${match.index}`
     );
   }
