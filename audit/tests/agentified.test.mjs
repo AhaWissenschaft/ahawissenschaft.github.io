@@ -120,7 +120,13 @@ test("the public manifest, bridge manifest, and network expose one identical act
   const manifest = await readJson("agent-manifest.json");
   const bridgeManifest = await readJson("bridge/agent-manifest.json");
   const network = await readJson("veriforge_audit.network.json");
+  const nsdeploy = await readJson(".well-known/nsdeploy.json");
+  const agentMcp = await readJson("agent-mcp.json");
+  const nsdeployAgent = await readJson(".well-known/nsdeploy-agent.json");
 
+  assert.deepEqual(nsdeploy, manifest.linking);
+  assert.deepEqual(agentMcp, manifest.agent_mcp);
+  assert.deepEqual(nsdeployAgent, manifest.agent_mcp);
   assert.deepEqual(manifest.actions.agentTools, [ACTION_CONTRACT.name]);
   assert.deepEqual(manifest.actions.contract, ACTION_CONTRACT);
   assert.deepEqual(bridgeManifest.actions.agentTools, [ACTION_CONTRACT.name]);
