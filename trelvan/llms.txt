@@ -1,0 +1,40 @@
+# TRELVAN v5.2 Verifier (x402 v2 & HTTP MCP)
+
+> Deterministic verification, CDCL-SAT invariant checking, SSA-IR WebAssembly compilation, and NIST P-256 EC-Pedersen/Schnorr range-proof API for AI agents. Pay per call in USDC on Base Mainnet (`eip155:8453`) with zero API keys and zero accounts.
+
+## Live URLs
+- API Base URL: https://trelvan-core-api.fly.dev
+- Health Check: https://trelvan-core-api.fly.dev/health
+- MCP Discovery Manifest: https://trelvan-core-api.fly.dev/mcp
+- Documentation: https://ahawissenschaft.github.io/trelvan/
+- Static MCP JSON: https://ahawissenschaft.github.io/trelvan/mcp.json
+- Sample Dossier JSON: https://ahawissenschaft.github.io/trelvan/sample-dossier.json
+
+## Payment Protocol
+- Protocol: x402 v2 (Base64-JSON headers: `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `PAYMENT-RESPONSE`)
+- Network: Base Mainnet (`eip155:8453`)
+- Asset: USDC EIP-3009 v2 (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, 6 decimals)
+- Recipient (`payTo`): `0xa616afa17c31c75b6254b7d268faaa1526081463`
+- Facilitator: `https://facilitator.payai.network`
+- Safety: Fail-closed schema & parser validation runs before settlement. Invalid payloads return HTTP 400 and cost 0 USDC. Replay protection backed by persistent SQLite journal.
+- Pinned Issuer Public Key (NIST P-256 SEC1 compressed hex): `03D6E610F9504C6BCC4FC5BAE630C1EABB348CBE5DD5EFD270B5821E8DDB3D886C`
+
+## Paid Endpoints
+1. `POST https://trelvan-core-api.fly.dev/v1/verify/equivalence` — $0.05 USDC (`50000` atomic)
+   - 3-vector differential equivalence check (Trelvan-DSL -> SSA-IR -> WASM + SHA-256).
+   - Sample: `{"preset":"risk-loop-branch","toleranceUlp":0}`
+2. `POST https://trelvan-core-api.fly.dev/v1/verify/sat-bounds` — $0.04 USDC (`40000` atomic)
+   - CDCL-SAT 1-UIP bit-vector invariant checker with checkable RUP trace or counterexample.
+   - Sample: `{"checkId":"branchless-abs-equiv"}`
+3. `POST https://trelvan-core-api.fly.dev/v1/optimize/wasm-ir` — $0.12 USDC (`120000` atomic)
+   - SSA-IR optimizer (CF, CP, DCE, LICM) returning a `WebAssembly.validate`-checked `.wasm` binary hex.
+   - Sample: `{"source":"fn affine_gain(signal: f32): f32 { return signal * 1.25 + 0.5; }"}`
+4. `POST https://trelvan-core-api.fly.dev/v1/verify/ec-zk-receipt` — $0.03 USDC (`30000` atomic)
+   - 128-bit NIST P-256 EC-Pedersen/Schnorr commitment + 16-bit non-negativity range proof (0 source bytes disclosed; `localAuditSummary` is returned in plaintext).
+   - Sample: `{"legacyCostUnits":42000,"optimizedCostUnits":6400,"contextTag":"trelvan-v5-audit"}`
+
+## Limits & Guarantees
+- Max body: 256 KiB (HTTP 413)
+- Rate limit: 60 req/min/IP (HTTP 429)
+- Unknown routes strictly return HTTP 404.
+- Note: `GET /mcp` provides HTTP/x402 tool discovery; it does not implement a stateful stdio/SSE MCP session transport.

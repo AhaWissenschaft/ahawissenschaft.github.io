@@ -1,0 +1,70 @@
+{
+  "schema": "mcp-manifest-v1",
+  "name": "trelvan-v5-verifier",
+  "version": "5.2.0",
+  "transport": {
+    "type": "http",
+    "baseUrl": "https://trelvan-core-api.fly.dev",
+    "discoveryUrl": "https://trelvan-core-api.fly.dev/mcp",
+    "healthUrl": "https://trelvan-core-api.fly.dev/health",
+    "paymentProtocol": "x402-v2-eip3009-usdc",
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xa616afa17c31c75b6254b7d268faaa1526081463",
+    "facilitator": "https://facilitator.payai.network",
+    "headers": {
+      "challenge": "PAYMENT-REQUIRED",
+      "signature": "PAYMENT-SIGNATURE",
+      "receipt": "PAYMENT-RESPONSE"
+    }
+  },
+  "tools": [
+    {
+      "name": "trelvan_verify_equivalence",
+      "method": "POST",
+      "endpoint": "https://trelvan-core-api.fly.dev/v1/verify/equivalence",
+      "priceUsdc": 0.05,
+      "amountAtomicUsdc": "50000",
+      "description": "Deterministic 3-vector differential equivalence check (Trelvan-DSL -> SSA-IR -> WASM + SHA-256).",
+      "sampleInput": {
+        "preset": "risk-loop-branch",
+        "toleranceUlp": 0
+      }
+    },
+    {
+      "name": "trelvan_verify_sat_bounds",
+      "method": "POST",
+      "endpoint": "https://trelvan-core-api.fly.dev/v1/verify/sat-bounds",
+      "priceUsdc": 0.04,
+      "amountAtomicUsdc": "40000",
+      "description": "CDCL-SAT 1-UIP bit-vector invariant checker returning CNF + checkable RUP proof trace or counterexample.",
+      "sampleInput": {
+        "checkId": "branchless-abs-equiv"
+      }
+    },
+    {
+      "name": "trelvan_optimize_wasm_ir",
+      "method": "POST",
+      "endpoint": "https://trelvan-core-api.fly.dev/v1/optimize/wasm-ir",
+      "priceUsdc": 0.12,
+      "amountAtomicUsdc": "120000",
+      "description": "SSA-IR optimizer (CF, CP, DCE, LICM) and WebAssembly.validate-checked binary compiler.",
+      "sampleInput": {
+        "source": "fn affine_gain(signal: f32): f32 { return signal * 1.25 + 0.5; }"
+      }
+    },
+    {
+      "name": "trelvan_verify_ec_zk_receipt",
+      "method": "POST",
+      "endpoint": "https://trelvan-core-api.fly.dev/v1/verify/ec-zk-receipt",
+      "priceUsdc": 0.03,
+      "amountAtomicUsdc": "30000",
+      "description": "128-bit NIST P-256 EC-Pedersen/Schnorr commitment + 16-bit non-negativity range proof (0 source bytes disclosed).",
+      "sampleInput": {
+        "legacyCostUnits": 42000,
+        "optimizedCostUnits": 6400,
+        "contextTag": "trelvan-v5-audit"
+      }
+    }
+  ]
+}

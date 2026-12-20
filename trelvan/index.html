@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRELVAN v5.2 Verifier — x402 v2 &amp; MCP API</title>
+  <meta name="description" content="Deterministic verification, CDCL-SAT invariant checking, SSA-IR WebAssembly compilation, and NIST P-256 EC-Pedersen/Schnorr range-proof API for AI agents. Pay per call in USDC on Base Mainnet (eip155:8453)." />
+  <link rel="canonical" href="https://ahawissenschaft.github.io/trelvan/" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f4c81;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { margin-bottom: 28px; }
+    .badge {
+      display: inline-block;
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; line-height: 1.2; }
+    h2 { margin: 28px 0 12px; font-size: 1.25rem; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--text); font-weight: 600; background: #f1f5f9; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 10px 0 0;
+    }
+    a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">Live · x402 v2 · Base Mainnet USDC (eip155:8453)</div>
+      <h1>TRELVAN v5.2 Verifier API</h1>
+      <p>
+        Deterministic verification, CDCL-SAT invariant checking, SSA-IR WebAssembly compilation,
+        and 128-bit NIST P-256 EC-Pedersen/Schnorr range-proof endpoints for AI agents.
+        Pay per call in USDC with no accounts and no API keys.
+      </p>
+      <div class="links">
+        <a class="btn primary" href="https://trelvan-core-api.fly.dev/mcp">Live /mcp Manifest</a>
+        <a class="btn" href="https://trelvan-core-api.fly.dev/health">Live /health</a>
+        <a class="btn" href="./mcp.json">mcp.json</a>
+        <a class="btn" href="./sample-dossier.json">sample-dossier.json</a>
+        <a class="btn" href="./llms.txt">llms.txt</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Protocol &amp; Security Guarantees</h2>
+      <ul>
+        <li><strong>Base URL:</strong> <code>https://trelvan-core-api.fly.dev</code></li>
+        <li><strong>Payment Protocol:</strong> x402 v2 via Base64-JSON headers <code>PAYMENT-REQUIRED</code> (HTTP 402), <code>PAYMENT-SIGNATURE</code>, and <code>PAYMENT-RESPONSE</code>.</li>
+        <li><strong>Network / Asset:</strong> Base Mainnet (<code>eip155:8453</code>), USDC EIP-3009 v2 (<code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code>, 6 decimals).</li>
+        <li><strong>Recipient (<code>payTo</code>):</strong> <code>0xa616afa17c31c75b6254b7d268faaa1526081463</code></li>
+        <li><strong>Facilitator:</strong> <code>https://facilitator.payai.network</code></li>
+        <li><strong>Fail-Closed Pre-Billing:</strong> Schema and parser validation execute in an isolated worker before <code>/settle</code>. Invalid requests return HTTP <code>400</code> and cost <code>0 USDC</code>.</li>
+        <li><strong>Replay Protection:</strong> Persistent SQLite journal guarantees idempotent retries for identical <code>(network, asset, from, nonce)</code> requests and blocks conflicts with HTTP <code>409</code>.</li>
+        <li><strong>Pinned NIST P-256 Issuer Public Key (SEC1 hex):</strong> <code>03D6E610F9504C6BCC4FC5BAE630C1EABB348CBE5DD5EFD270B5821E8DDB3D886C</code></li>
+        <li><strong>Hard Limits:</strong> 256 KiB max body (<code>413</code>), 60 req/min/IP (<code>429</code>), 4 parallel workers (<code>503</code>), 8 s worker timeout (<code>504</code>). Unknown routes return HTTP <code>404</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Paid Endpoints &amp; Honest Scope</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Price (USDC)</th>
+            <th>Scope</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>POST /v1/verify/equivalence</code></td>
+            <td><strong>$0.05</strong><br />(<code>50000</code>)</td>
+            <td>3-vector differential equivalence check (Trelvan-DSL &rarr; SSA-IR &rarr; WASM + <code>WebAssembly.validate</code> + SHA-256). Evaluates Trelvan DSL (&le;16 KiB) on 3 deterministic test vectors.</td>
+          </tr>
+          <tr>
+            <td><code>POST /v1/verify/sat-bounds</code></td>
+            <td><strong>$0.04</strong><br />(<code>40000</code>)</td>
+            <td>CDCL-SAT 1-UIP bit-vector invariant checker returning full CNF + checkable RUP proof trace (UNSAT) or bit-level counterexample (SAT) for 4 built-in models.</td>
+          </tr>
+          <tr>
+            <td><code>POST /v1/optimize/wasm-ir</code></td>
+            <td><strong>$0.12</strong><br />(<code>120000</code>)</td>
+            <td>Compiles Trelvan-DSL functions (<code>fn ...</code>, &le;16 KiB) through SSA-IR passes (CF, CP, DCE, LICM) into a validated <code>.wasm</code> binary hex + SHA-256 digests.</td>
+          </tr>
+          <tr>
+            <td><code>POST /v1/verify/ec-zk-receipt</code></td>
+            <td><strong>$0.03</strong><br />(<code>30000</code>)</td>
+            <td>128-bit NIST P-256 EC-Pedersen commitment, Fiat-Shamir Schnorr proof, and 16-bit non-negativity range proof (0 source bytes disclosed; <code>localAuditSummary</code> integers returned in plaintext).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Quickstart (cURL)</h2>
+      <p>Health, MCP discovery, and unpaid HTTP 402 challenge inspection:</p>
+      <pre>curl -sS https://trelvan-core-api.fly.dev/health
+curl -sS https://trelvan-core-api.fly.dev/mcp
+
+curl -i -X POST https://trelvan-core-api.fly.dev/v1/verify/equivalence \
+  -H 'content-type: application/json' \
+  -d '{"preset":"risk-loop-branch","toleranceUlp":0}'</pre>
+      <p style="margin-top:12px;">
+        <strong>Transparency note:</strong> <code>GET /mcp</code> serves an HTTP/x402 tool discovery manifest
+        for autonomous agents; it does not implement a stateful stdio or SSE MCP session transport.
+      </p>
+    </section>
+
+    <footer>
+      Public API documentation showcase only — zero proprietary engine source code is published here.
+      &copy; 2026 AhaWissenschaft. Back to <a href="https://ahawissenschaft.github.io/">AhaWissenschaft Hub</a>.
+    </footer>
+  </div>
+</body>
+</html>

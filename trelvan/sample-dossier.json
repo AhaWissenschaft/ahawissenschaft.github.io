@@ -1,0 +1,103 @@
+{
+  "schema": "trelvan-public-sample-dossier-v1",
+  "service": "TRELVAN v5.2 Verifier (x402 v2 & MCP)",
+  "baseUrl": "https://trelvan-core-api.fly.dev",
+  "issuerPinned": true,
+  "trustedPublicKeySec1Hex": "03D6E610F9504C6BCC4FC5BAE630C1EABB348CBE5DD5EFD270B5821E8DDB3D886C",
+  "curve": "NIST P-256 (secp256r1)",
+  "paymentProtocol": {
+    "version": "x402-v2",
+    "network": "eip155:8453",
+    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "payTo": "0xa616afa17c31c75b6254b7d268faaa1526081463",
+    "facilitator": "https://facilitator.payai.network"
+  },
+  "disclosedSourceBytes": 0,
+  "note": "Public interface example only. No proprietary engine source code, private keys, or internal runtime artifacts are included.",
+  "endpoints": [
+    {
+      "path": "/v1/verify/equivalence",
+      "priceUsdc": 0.05,
+      "amountAtomicUsdc": "50000",
+      "sampleInput": { "preset": "risk-loop-branch", "toleranceUlp": 0 },
+      "expectedResponseShape": {
+        "endpoint": "/v1/verify/equivalence",
+        "receiptSha256": "<64-hex>",
+        "wasmBytes": "<integer>",
+        "wasmSha256": "<64-hex>",
+        "ssaSha256": "<64-hex>",
+        "wasmValid": true,
+        "ok": true,
+        "maxUlpDiff": 0,
+        "trialCount": 3
+      }
+    },
+    {
+      "path": "/v1/verify/sat-bounds",
+      "priceUsdc": 0.04,
+      "amountAtomicUsdc": "40000",
+      "sampleInput": { "checkId": "branchless-abs-equiv" },
+      "expectedResponseShape": {
+        "endpoint": "/v1/verify/sat-bounds",
+        "receiptSha256": "<64-hex>",
+        "checkId": "branchless-abs-equiv",
+        "status": "UNSAT",
+        "propertyHolds": true,
+        "ok": true,
+        "cdcl": {
+          "status": "UNSAT",
+          "proofSha256": "<64-hex>",
+          "cnf": "[[int]]",
+          "rupTrace": "[[int]]"
+        }
+      }
+    },
+    {
+      "path": "/v1/optimize/wasm-ir",
+      "priceUsdc": 0.12,
+      "amountAtomicUsdc": "120000",
+      "sampleInput": { "source": "fn affine_gain(signal: f32): f32 { return signal * 1.25 + 0.5; }" },
+      "expectedResponseShape": {
+        "endpoint": "/v1/optimize/wasm-ir",
+        "receiptSha256": "<64-hex>",
+        "wasmBytes": "<integer>",
+        "wasmSha256": "<64-hex>",
+        "ssaSha256": "<64-hex>",
+        "wasmValid": true,
+        "ok": true,
+        "wasmHex": "<even-hex>",
+        "parameters": [{ "name": "signal", "type": "f32" }],
+        "slotBytes": 4096
+      }
+    },
+    {
+      "path": "/v1/verify/ec-zk-receipt",
+      "priceUsdc": 0.03,
+      "amountAtomicUsdc": "30000",
+      "sampleInput": { "legacyCostUnits": 42000, "optimizedCostUnits": 6400, "contextTag": "trelvan-v5-audit" },
+      "expectedResponseShape": {
+        "endpoint": "/v1/verify/ec-zk-receipt",
+        "receiptSha256": "<64-hex>",
+        "curvePointsValid": true,
+        "homomorphicHolds": true,
+        "sigmaEquationHolds": true,
+        "challengeMatches": true,
+        "rangeProofValid": true,
+        "rangeAggregationHolds": true,
+        "verifiedBitCount": 16,
+        "allValid": true,
+        "ok": true,
+        "proof": {
+          "curveName": "NIST P-256 (secp256r1)",
+          "securityBits": 128,
+          "disclosedSourceBytes": 0,
+          "localAuditSummary": {
+            "legacyCostUnits": 42000,
+            "optimizedCostUnits": 6400,
+            "savedUnits": 35600
+          }
+        }
+      }
+    }
+  ]
+}
