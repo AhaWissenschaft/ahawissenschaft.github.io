@@ -3,5 +3,5 @@
   "network": "veriforge_audit",
   "front_man": "veriforge_audit_assistant",
   "available": false,
-  "reason": "This is a static bundle; a public MCP facade requires an application host."
+  "reason": "This is a static documentation bundle; a public MCP facade requires an application host."
 }

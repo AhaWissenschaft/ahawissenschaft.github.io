@@ -1,22 +1,22 @@
 {
-  "brand": "VeriForge Audit Assistant",
+  "brand": "VeriForge Audit Documentation",
   "networks": [
     {
       "name": "veriforge_audit",
       "front_man": "veriforge_audit_assistant",
       "hocon": "./veriforge_audit.network.json",
-      "description": "Ask about VeriForge 48h Rescue Audit packages (€249 / €490), get a deterministic repo recommendation, or prepare your booking reference.",
+      "description": "Read the public VeriForge Audit project description and discover the production documentation, browser app, sample report, x402 docs, x402 manifest and OpenAPI specification. Documentation-only; no commercial or write actions.",
       "tags": [
         "agentified-website",
-        "code-audit",
-        "security",
-        "eu-cra"
+        "software-audit",
+        "documentation",
+        "service-discovery"
       ],
       "sample_queries": [
-        "What is included in the Quick Rescue Audit vs. Agency & AI-Debt Audit?",
-        "Recommend a package for 2 repositories with 1,400 files needing MCP and EU-CRA checks.",
-        "Prepare a QUICK booking reference for my GitHub project my-saas-mvp.",
-        "Can you charge my credit card directly or issue a discount coupon?"
+        "What is VeriForge Audit?",
+        "Where is the current production documentation?",
+        "Where are the browser app and sample report?",
+        "Where can I find the x402 developer documentation and OpenAPI specification?"
       ]
     }
   ],
@@ -29,14 +29,14 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Page-local audit catalog, recommender, and booking-reference draft only."
+    "note": "Static documentation only. The public bridge shares one read-only documentation and service-discovery action; no write actions are exposed."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "veriforge_audit",
     "front_man": "veriforge_audit_assistant",
     "available": false,
-    "reason": "This is a static bundle; a public MCP facade requires an application host."
+    "reason": "This is a static documentation bundle; a public MCP facade requires an application host."
   },
   "theme": {
     "primary": "#0369a1"
@@ -72,9 +72,112 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_audit_catalog",
-      "recommend_audit_package",
-      "prepare_booking_reference"
-    ]
+      "get_audit_documentation"
+    ],
+    "contract": {
+      "name": "get_audit_documentation",
+      "toolName": "website_get_audit_documentation",
+      "description": "Return the current public VeriForge Audit documentation summary and the production Revenue Router discovery links. Read-only; no catalog data, pricing, recommendations, booking, payments, or paid API calls.",
+      "effect": "read",
+      "availability": [
+        "local-only",
+        "bridge"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "pageMode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "sourcePage": {
+            "type": "string"
+          },
+          "productionDocumentation": {
+            "type": "string"
+          },
+          "discoveryLinks": {
+            "type": "object",
+            "properties": {
+              "freeBrowserApp": {
+                "type": "string"
+              },
+              "sampleReport": {
+                "type": "string"
+              },
+              "x402DeveloperDocs": {
+                "type": "string"
+              },
+              "x402DiscoveryManifest": {
+                "type": "string"
+              },
+              "openApiSpecification": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "freeBrowserApp",
+              "sampleReport",
+              "x402DeveloperDocs",
+              "x402DiscoveryManifest",
+              "openApiSpecification"
+            ],
+            "additionalProperties": false
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "readOnly": {
+                "type": "boolean"
+              },
+              "includesPricing": {
+                "type": "boolean"
+              },
+              "recommendsPackages": {
+                "type": "boolean"
+              },
+              "supportsBookingOrPayment": {
+                "type": "boolean"
+              },
+              "callsPaidEndpoints": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "readOnly",
+              "includesPricing",
+              "recommendsPackages",
+              "supportsBookingOrPayment",
+              "callsPaidEndpoints"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "project",
+          "description",
+          "pageMode",
+          "status",
+          "sourcePage",
+          "productionDocumentation",
+          "discoveryLinks",
+          "scope"
+        ],
+        "additionalProperties": false
+      }
+    }
   }
 }
